@@ -103,7 +103,7 @@ describe("POST /api/chat public-site retrieval", () => {
     );
     expect(systemMessage.content).toContain("A teaching about Babylon");
     expect(systemMessage.content).toContain("Do not use Markdown bold markers (**)");
-    expect(systemMessage.content).toContain("a short heading, a clear label");
+    expect(systemMessage.content).toContain("level-3 Markdown heading that begins with ###");
     expect(systemMessage.content).not.toContain("Christian Fellowship and Community");
     expect(systemMessage.content).not.toContain("drive.google.com");
     expect(systemMessage.content).not.toContain("PRIVATE_APK_ID");

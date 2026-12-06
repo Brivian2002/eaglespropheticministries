@@ -7,7 +7,7 @@ import ReactMarkdown, { type Components } from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
-const CHAT_HEADING_CLASS = "mt-2 font-[var(--font-playfair)] text-sm font-semibold text-royal dark:text-gold";
+const CHAT_HEADING_CLASS = "mt-2 font-[var(--font-playfair)] text-base font-semibold text-royal dark:text-gold";
 
 const CHAT_MARKDOWN_COMPONENTS: Components = {
   p: ({ children }) => <p className="mb-2 last:mb-0 whitespace-pre-wrap">{children}</p>,
