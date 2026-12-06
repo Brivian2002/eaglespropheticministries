@@ -32,7 +32,6 @@ const navItems: { label: string; view: PageView; icon?: React.ReactNode }[] = [
   { label: "Book Store", view: "bookstore", icon: <Library className="h-4 w-4" /> },
   { label: "Media", view: "media", icon: <Film className="h-4 w-4" /> },
   { label: "Events", view: "events", icon: <CalendarDays className="h-4 w-4" /> },
-  { label: "Support", view: "support", icon: <Heart className="h-4 w-4" /> },
   { label: "Contact", view: "contact", icon: <Phone className="h-4 w-4" /> },
 ];
 
@@ -52,8 +51,8 @@ export function Header() {
       className={cn(
         "sticky top-0 z-50 w-full transition-all duration-300 border-b",
         scrolled
-          ? "bg-background/98 backdrop-blur-lg shadow-md border-gold/20"
-          : "bg-background/80 backdrop-blur-md border-transparent"
+          ? "bg-background/95 backdrop-blur-xl shadow-sm border-border/80"
+          : "bg-background/75 backdrop-blur-md border-transparent"
       )}
     >
       <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
@@ -95,9 +94,9 @@ export function Header() {
                 className={cn(
                   "relative px-2.5 xl:px-3 py-2 text-[11px] xl:text-xs font-medium transition-all duration-300 rounded-md whitespace-nowrap",
                   isActive
-                    ? "text-royal bg-royal/5 dark:text-gold"
-                    : "text-muted-foreground hover:text-royal hover:bg-royal/5 dark:hover:text-gold",
-                  item.view === "support" && "text-gold hover:text-gold-dark hover:bg-gold/5"
+                    ? "text-primary bg-primary/10"
+                    : "text-muted-foreground hover:text-foreground hover:bg-muted",
+                  item.view === "support" && "text-primary hover:text-primary/80 hover:bg-primary/5"
                 )}
               >
                 {item.label}
@@ -116,11 +115,11 @@ export function Header() {
           <Button
             asChild
             size="sm"
-            className="hidden md:inline-flex bg-gold text-royal-dark font-semibold hover:bg-gold-dark shadow-gold/20"
+            className="hidden md:inline-flex bg-primary text-primary-foreground font-semibold hover:opacity-90 shadow-sm"
           >
-            <Link href="/bookstore">
-              <Library className="mr-1.5 h-4 w-4" />
-              Get the Book
+            <Link href="/support">
+              <Heart className="mr-1.5 h-4 w-4" />
+              Give
             </Link>
           </Button>
 
@@ -137,11 +136,11 @@ export function Header() {
             </SheetTrigger>
             <SheetContent
               side="right"
-              className="w-72 bg-background border-gold/20 p-0"
+              className="w-80 bg-background border-border p-0"
             >
               <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
               <div className="flex flex-col h-full">
-                <div className="flex items-center justify-between p-5 border-b border-gold/20">
+                <div className="flex items-center justify-between p-5 border-b border-border">
                   <div className="flex items-center gap-3">
                     <div className="w-8 h-8 rounded-full overflow-hidden border border-gold/40">
                       <Image src="/images/Ministrylogo.jpg" alt="Logo" width={32} height={32} className="object-cover" />
@@ -179,11 +178,11 @@ export function Header() {
                   <Button
                     asChild
                     onClick={() => setMobileOpen(false)}
-                    className="w-full bg-gold text-royal-dark font-semibold hover:bg-gold-dark"
+                    className="w-full bg-primary text-primary-foreground font-semibold hover:opacity-90"
                   >
-                    <Link href="/bookstore">
-                      <Library className="mr-1.5 h-4 w-4" />
-                      Get the Book
+                    <Link href="/support">
+                      <Heart className="mr-1.5 h-4 w-4" />
+                      Give
                     </Link>
                   </Button>
                 </div>

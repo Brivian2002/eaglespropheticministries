@@ -7,20 +7,25 @@ export async function adminFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 15_000);
+  const headers = new Headers(options?.headers);
+  if (options?.body && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   try {
     const response = await fetch(url, {
-      cache: "no-store",
-      headers: options?.body ? { "Content-Type": "application/json" } : undefined,
       ...options,
+      cache: "no-store",
+      headers,
+      signal: options?.signal ?? controller.signal,
     });
     const data = await response.json().catch(() => null);
-    if (!response.ok) {
-      return { ok: false, error: (data as { error?: string } | null)?.error || `Request failed (${response.status}).` };
-    }
+    if (!response.ok) return { ok: false, error: (data as { error?: string } | null)?.error || `Request failed (${response.status}).` };
     return { ok: true, data: data as T };
   } catch {
-    return { ok: false, error: "Network error. Please check your connection." };
-  }
+    return { ok: false, error: controller.signal.aborted
+      ? "This request is taking too long. Check the connection and try again."
+      : "Network error. Please check your connection." };
+  } finally { window.clearTimeout(timeout); }
 }
 
 export function StatusBadge({ status }: { status: string }) {

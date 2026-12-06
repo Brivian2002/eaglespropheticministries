@@ -21,8 +21,10 @@ export function getSql(): SqlClient {
   if (!globals.__epmSql) {
     globals.__epmSql = postgres(url, {
       max: 3,
-      idle_timeout: 10,
-      connect_timeout: 10,
+      idle_timeout: 5,
+      connect_timeout: 8,
+      max_lifetime: 60,
+      connection: { statement_timeout: 12000, lock_timeout: 5000 },
       prepare: false,
       ...(process.env.DATABASE_PASSWORD
         ? { password: process.env.DATABASE_PASSWORD, ssl: "require" as const }

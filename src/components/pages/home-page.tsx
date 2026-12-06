@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { motion, useInView } from "framer-motion";
+import { motion } from "framer-motion";
 import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowRight,
@@ -101,48 +101,6 @@ function useTypingEffect(text: string, speed = 50, startDelay = 800) {
   }, [text, speed, started]);
 
   return displayed;
-}
-
-// ─── Animated Counter Hook ────────────────────────────────────────
-function useAnimatedCounter(target: number, duration = 2000, inView: boolean) {
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (!inView) return;
-    let start = 0;
-    const startTime = performance.now();
-
-    function animate(currentTime: number) {
-      const elapsed = currentTime - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      // Ease-out cubic
-      const eased = 1 - Math.pow(1 - progress, 3);
-      start = Math.floor(eased * target);
-      setCount(start);
-      if (progress < 1) requestAnimationFrame(animate);
-    }
-
-    requestAnimationFrame(animate);
-  }, [target, duration, inView]);
-
-  return count;
-}
-
-// ─── Stat Item Component ──────────────────────────────────────────
-function StatItem({ value, suffix, label }: { value: number; suffix: string; label: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-50px" });
-  const count = useAnimatedCounter(value, 2000, inView);
-
-  return (
-    <div ref={ref} className="text-center">
-      <div className="text-2xl md:text-3xl font-bold text-white">
-        {count}
-        {suffix}
-      </div>
-      <div className="text-xs md:text-sm text-white/60 mt-1 tracking-wide">{label}</div>
-    </div>
-  );
 }
 
 // ═══════════════════════════════════════════════════════════════════
@@ -320,7 +278,7 @@ export function HomePage() {
           className="absolute inset-0 hero-gradient-overlay"
           style={{
             background:
-              "linear-gradient(180deg, rgba(92,0,0,0.85) 0%, rgba(139,0,0,0.70) 40%, rgba(92,0,0,0.85) 70%, rgba(13,5,5,0.95) 100%)",
+              "linear-gradient(180deg, rgba(16,23,19,0.78) 0%, rgba(16,23,19,0.68) 38%, rgba(16,23,19,0.82) 72%, rgba(11,16,13,0.96) 100%)",
           }}
         />
         <div className="hero-shimmer-overlay absolute inset-0" />
@@ -442,19 +400,13 @@ export function HomePage() {
           </motion.div>
         </div>
 
-        {/* Stats Counter Row */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1.5, duration: 0.8 }}
-          className="absolute bottom-24 md:bottom-20 left-0 right-0 z-10"
-        >
-          <div className="container mx-auto px-4 md:px-8">
-              <div className="flex items-center justify-center gap-8 md:gap-16 divide-x divide-white/10">
-                <StatItem value={100} suffix="+" label="Teachings" />
-                <StatItem value={50} suffix="+" label="Global Reach" />
-              </div>
-          </div>
+        {/* Ministry mandate strip — no invented audience statistics. */}
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.5, duration: 0.8 }} className="absolute bottom-24 md:bottom-20 left-0 right-0 z-10">
+          <div className="container mx-auto px-4 md:px-8"><div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-x-8 gap-y-2 rounded-2xl border border-white/15 bg-[#101713]/55 px-5 py-4 text-center backdrop-blur-md">
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#B9E6C5]">Biblical teaching</span><span className="hidden h-4 w-px bg-white/25 sm:block" />
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-[#E9C85B]">Prophetic preparation</span><span className="hidden h-4 w-px bg-white/25 sm:block" />
+            <span className="text-xs font-semibold uppercase tracking-[0.18em] text-white/85">Christ-centred living</span>
+          </div></div>
         </motion.div>
 
         {/* Scroll Down Chevron */}

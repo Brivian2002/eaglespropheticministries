@@ -117,8 +117,14 @@ export interface AdminEventInput {
 
 async function ensureAdminSchema(): Promise<void> {
   await ensureSchemaOnce("admin", async () => {
-    const sql = getSql();
-    await sql`
+    const client = getSql();
+    await client.begin(async (tx) => {
+      // Coordinate cold starts across separate Vercel instances.
+      await tx`SELECT pg_advisory_xact_lock(734221001)`;
+      await tx`CREATE TABLE IF NOT EXISTS epm_schema_migrations (version TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`;
+      const applied = await tx`SELECT version FROM epm_schema_migrations WHERE version = 'admin-v1'`;
+      if (applied.length > 0) return;
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_posts (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         slug TEXT NOT NULL UNIQUE,
@@ -139,17 +145,17 @@ async function ensureAdminSchema(): Promise<void> {
       )
     `;
     // Migrate the earlier single-tenant schema gracefully.
-    await sql`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'blog'`;
-    await sql`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}'`;
-    await sql`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS seo_title TEXT`;
-    await sql`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS seo_description TEXT`;
-    await sql`DO $$ BEGIN
+    await tx`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS category TEXT NOT NULL DEFAULT 'blog'`;
+    await tx`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS tags TEXT[] NOT NULL DEFAULT '{}'`;
+    await tx`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS seo_title TEXT`;
+    await tx`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS seo_description TEXT`;
+    await tx`DO $$ BEGIN
       IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'epm_admin_posts_status_check') THEN
         ALTER TABLE epm_admin_posts DROP CONSTRAINT IF EXISTS epm_admin_posts_status_check;
         ALTER TABLE epm_admin_posts ADD CONSTRAINT epm_admin_posts_status_check CHECK (status IN ('draft', 'published', 'scheduled'));
       END IF;
     END $$`;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_events (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         title TEXT NOT NULL,
@@ -165,9 +171,9 @@ async function ensureAdminSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS registration_link TEXT`;
-    await sql`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE`;
-    await sql`
+    await tx`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS registration_link TEXT`;
+    await tx`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS featured BOOLEAN NOT NULL DEFAULT FALSE`;
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_videos (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         youtube_id TEXT NOT NULL,
@@ -182,7 +188,7 @@ async function ensureAdminSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_gallery (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         album TEXT NOT NULL DEFAULT 'Ministry Gallery',
@@ -195,7 +201,7 @@ async function ensureAdminSchema(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_announcements (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         title TEXT NOT NULL,
@@ -212,14 +218,14 @@ async function ensureAdminSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_settings (
         key TEXT PRIMARY KEY,
         value JSONB NOT NULL,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_product_overrides (
         product_id TEXT PRIMARY KEY,
         description TEXT,
@@ -228,7 +234,7 @@ async function ensureAdminSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`
+    await tx`
       CREATE TABLE IF NOT EXISTS epm_admin_media (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
         filename TEXT NOT NULL,
@@ -238,10 +244,12 @@ async function ensureAdminSchema(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
-    await sql`CREATE INDEX IF NOT EXISTS epm_admin_posts_status_idx ON epm_admin_posts (status, updated_at)`;
-    await sql`CREATE INDEX IF NOT EXISTS epm_admin_events_status_idx ON epm_admin_events (status, event_date)`;
-    await sql`CREATE INDEX IF NOT EXISTS epm_admin_gallery_album_idx ON epm_admin_gallery (album, visible)`;
-    await sql`CREATE INDEX IF NOT EXISTS epm_admin_videos_visible_idx ON epm_admin_videos (visible, sort_order)`;
+    await tx`CREATE INDEX IF NOT EXISTS epm_admin_posts_status_idx ON epm_admin_posts (status, updated_at)`;
+    await tx`CREATE INDEX IF NOT EXISTS epm_admin_events_status_idx ON epm_admin_events (status, event_date)`;
+    await tx`CREATE INDEX IF NOT EXISTS epm_admin_gallery_album_idx ON epm_admin_gallery (album, visible)`;
+    await tx`CREATE INDEX IF NOT EXISTS epm_admin_videos_visible_idx ON epm_admin_videos (visible, sort_order)`;
+      await tx`INSERT INTO epm_schema_migrations (version) VALUES ('admin-v1') ON CONFLICT DO NOTHING`;
+    });
   });
 }
 

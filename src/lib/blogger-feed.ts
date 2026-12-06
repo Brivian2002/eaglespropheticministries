@@ -134,6 +134,7 @@ export async function fetchBloggerPosts(options?: {
   const res = await fetch(url, {
     headers: { Accept: "application/json" },
     next: { revalidate: 3600 },
+    signal: AbortSignal.timeout(8_000),
   });
 
   if (!res.ok) {

@@ -80,9 +80,9 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
   const visibleItems = NAV_ITEMS.filter((item) => !item.superOnly || role === "super");
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-background text-foreground">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-border bg-card/95 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4">
           <div className="flex items-center gap-2">
             <Button
@@ -98,7 +98,7 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
               EPM Admin
             </Link>
             <span className="hidden rounded-full bg-royal/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-royal dark:text-gold sm:inline">
-              {role === "super" ? "Super admin" : role === "editor" ? "Editor" : "Dashboard"}
+              {role === "super" ? "Administrator" : role === "editor" ? "Editor" : "Dashboard"}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -114,12 +114,12 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
         </div>
       </header>
 
-      <div className="mx-auto flex max-w-7xl gap-6 px-4 py-6">
+      <div className="mx-auto flex max-w-[1500px] gap-5 px-4 py-6 lg:px-6">
         {/* Sidebar */}
         <aside
           className={cn(
-            "w-56 shrink-0 flex-col gap-1 lg:flex",
-            menuOpen ? "fixed inset-x-4 top-16 z-30 flex rounded-xl border border-border bg-background p-3 shadow-xl" : "hidden"
+            "w-60 shrink-0 flex-col gap-1 rounded-2xl border border-border bg-card p-3 shadow-sm lg:sticky lg:top-20 lg:flex lg:h-[calc(100vh-6rem)] lg:self-start",
+            menuOpen ? "fixed inset-x-4 top-16 z-30 flex rounded-2xl border border-border bg-card p-3 shadow-xl" : "hidden"
           )}
           aria-label="Admin sections"
         >
@@ -133,9 +133,9 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
                 onClick={() => setMenuOpen(false)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-royal text-white dark:bg-royal dark:text-gold"
+                    ? "bg-primary text-primary-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-muted hover:text-foreground"
                 )}
               >
@@ -147,7 +147,7 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
         </aside>
 
         {/* Content */}
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 flex-1 rounded-2xl border border-border bg-card/35 p-4 shadow-sm sm:p-6">{children}</main>
       </div>
     </div>
   );

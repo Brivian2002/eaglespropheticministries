@@ -43,87 +43,33 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Ministry Brand Colors */
-  --color-royal: #8B0000;
-  --color-royal-light: #B91C1C;
-  --color-royal-dark: #5C0000;
-  --color-gold: #D4AF37;
-  --color-gold-light: #F59E0B;
-  --color-gold-dark: #B8860B;
-  --color-cream: #FFF8F0;
-  --color-ivory: #FFFFF0;
-  --color-ministry-dark: #1a0a0a;
-  --color-ministry-card: #2a1515;
-  --color-ministry-surface: #1f0f0f;
+  /* Eagles Prophetic Ministries — centralized brand palette */
+  --color-royal: #641F36; --color-royal-light: #8B3D58; --color-royal-dark: #3D1525;
+  --color-gold: #E9C85B; --color-gold-light: #F2D982; --color-gold-dark: #C5A33E;
+  --color-cream: #F7F8F4; --color-ivory: #F7F8F4;
+  --color-ministry-dark: #101713; --color-ministry-card: #1B2820; --color-ministry-surface: #17211A;
 }
-
 :root {
-  --radius: 0.625rem;
-  --background: #FFF8F0;
-  --foreground: #1a0a0a;
-  --card: #ffffff;
-  --card-foreground: #1a0a0a;
-  --popover: #ffffff;
-  --popover-foreground: #1a0a0a;
-  --primary: #8B0000;
-  --primary-foreground: #ffffff;
-  --secondary: #FFF1E6;
-  --secondary-foreground: #8B0000;
-  --muted: #FFF5EE;
-  --muted-foreground: #6B4423;
-  --accent: #D4AF37;
-  --accent-foreground: #1a0a0a;
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: #E8D5C0;
-  --input: #E8D5C0;
-  --ring: #8B0000;
-  --chart-1: #8B0000;
-  --chart-2: #D4AF37;
-  --chart-3: #B91C1C;
-  --chart-4: #F59E0B;
-  --chart-5: #B8860B;
-  --sidebar: #FFF8F0;
-  --sidebar-foreground: #1a0a0a;
-  --sidebar-primary: #8B0000;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #FFF1E6;
-  --sidebar-accent-foreground: #8B0000;
-  --sidebar-border: #E8D5C0;
-  --sidebar-ring: #8B0000;
+  --radius: 0.75rem; --background: #F7F8F4; --foreground: #18231C;
+  --card: #FFFFFF; --card-foreground: #18231C; --popover: #FFFFFF; --popover-foreground: #18231C;
+  --primary: #641F36; --primary-foreground: #FFFFFF; --secondary: #EAF2EB; --secondary-foreground: #244A31;
+  --muted: #EEF1EC; --muted-foreground: #59665C; --accent: #B9E6C5; --accent-foreground: #18231C;
+  --destructive: oklch(0.577 0.245 27.325); --border: #D9E1DA; --input: #D9E1DA; --ring: #641F36;
+  --chart-1: #641F36; --chart-2: #E9C85B; --chart-3: #B9E6C5; --chart-4: #345B42; --chart-5: #8B3D58;
+  --sidebar: #F7F8F4; --sidebar-foreground: #18231C; --sidebar-primary: #641F36;
+  --sidebar-primary-foreground: #FFFFFF; --sidebar-accent: #EAF2EB; --sidebar-accent-foreground: #244A31;
+  --sidebar-border: #D9E1DA; --sidebar-ring: #641F36;
 }
-
 .dark {
-  --background: #150a08;
-  --foreground: #f7ede2;
-  --card: #211210;
-  --card-foreground: #f7ede2;
-  --popover: #211210;
-  --popover-foreground: #f7ede2;
-  --primary: #c0392b;
-  --primary-foreground: #ffffff;
-  --secondary: #2c1a16;
-  --secondary-foreground: #f0b429;
-  --muted: #261613;
-  --muted-foreground: #c9ae8f;
-  --accent: #D4AF37;
-  --accent-foreground: #150a08;
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: #3d241e;
-  --input: #3d241e;
-  --ring: #D4AF37;
-  --chart-1: #c0392b;
-  --chart-2: #D4AF37;
-  --chart-3: #e74c3c;
-  --chart-4: #f0b429;
-  --chart-5: #b8860b;
-  --sidebar: #211210;
-  --sidebar-foreground: #f7ede2;
-  --sidebar-primary: #D4AF37;
-  --sidebar-primary-foreground: #150a08;
-  --sidebar-accent: #2c1a16;
-  --sidebar-accent-foreground: #f0b429;
-  --sidebar-border: #3d241e;
-  --sidebar-ring: #D4AF37;
+  --background: #101713; --foreground: #F7F8F4; --card: #17211A; --card-foreground: #F7F8F4;
+  --popover: #17211A; --popover-foreground: #F7F8F4; --primary: #B9E6C5; --primary-foreground: #101713;
+  --secondary: #26352B; --secondary-foreground: #DDECE0; --muted: #1D2A21; --muted-foreground: #B3C0B5;
+  --accent: #E9C85B; --accent-foreground: #101713; --destructive: oklch(0.704 0.191 22.216);
+  --border: #34443A; --input: #34443A; --ring: #E9C85B;
+  --chart-1: #B9E6C5; --chart-2: #E9C85B; --chart-3: #8B3D58; --chart-4: #6E9B79; --chart-5: #641F36;
+  --sidebar: #141E17; --sidebar-foreground: #F7F8F4; --sidebar-primary: #B9E6C5;
+  --sidebar-primary-foreground: #101713; --sidebar-accent: #26352B; --sidebar-accent-foreground: #E9C85B;
+  --sidebar-border: #34443A; --sidebar-ring: #E9C85B;
 }
 
 @layer base {
@@ -139,56 +85,56 @@
    brand royal red would vanish on the deep maroon background — brighten it. */
 @layer utilities {
   .dark .text-royal {
-    color: #e0806f;
+    color: #B9E6C5;
   }
   .dark .text-gold-dark {
-    color: #ecc96b;
+    color: #E9C85B;
   }
 }
 
 /* Custom Ministry Styles */
 @layer utilities {
   .bg-royal-gradient {
-    background: linear-gradient(135deg, #5C0000 0%, #8B0000 30%, #B91C1C 60%, #D4AF37 100%);
+    background: linear-gradient(135deg, #101713 0%, #244A31 42%, #641F36 78%, #E9C85B 100%);
   }
 
   .bg-royal-radial {
-    background: radial-gradient(ellipse at top center, #2a1010 0%, #1a0a0a 50%, #0d0505 100%);
+    background: radial-gradient(ellipse at top center, #26352B 0%, #101713 58%, #0B100D 100%);
   }
 
   .text-gradient-gold {
-    background: linear-gradient(135deg, #D4AF37 0%, #F59E0B 50%, #D4AF37 100%);
+    background: linear-gradient(135deg, #E9C85B 0%, #F7E6A2 50%, #C5A33E 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .text-gradient-royal {
-    background: linear-gradient(135deg, #8B0000 0%, #B91C1C 50%, #D4AF37 100%);
+    background: linear-gradient(135deg, #B9E6C5 0%, #641F36 55%, #E9C85B 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
   }
 
   .border-gold {
-    border-color: #D4AF37;
+    border-color: #E9C85B;
   }
 
   .border-royal {
-    border-color: #8B0000;
+    border-color: #641F36;
   }
 
   .shadow-gold {
-    box-shadow: 0 0 20px rgba(212, 175, 55, 0.15);
+    box-shadow: 0 0 20px rgba(233, 200, 91, 0.15);
   }
 
   .shadow-royal {
-    box-shadow: 0 0 20px rgba(139, 0, 0, 0.15);
+    box-shadow: 0 0 20px rgba(100, 31, 54, 0.15);
   }
 
   .gold-ornament::before {
     content: '✦';
-    color: #D4AF37;
+    color: #E9C85B;
     margin-right: 0.5rem;
   }
 
@@ -214,12 +160,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #D4AF37;
+  background: #E9C85B;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8860B;
+  background: #C5A33E;
 }
 
 /* Smooth scrolling */
@@ -272,7 +218,7 @@ html {
 
 /* Dark mode surfaces get a subtle warm vignette for an intentional look */
 .dark body {
-  background-image: radial-gradient(ellipse at top, rgba(212, 175, 55, 0.04) 0%, transparent 55%);
+  background-image: radial-gradient(ellipse at top, rgba(185, 230, 197, 0.045) 0%, transparent 55%);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -301,7 +247,7 @@ html {
 
 /* Shimmer effect for section dividers */
 .live-shimmer {
-  background: linear-gradient(90deg, transparent 0%, var(--color-gold, #D4AF37) 50%, transparent 100%);
+  background: linear-gradient(90deg, transparent 0%, var(--color-gold, #E9C85B) 50%, transparent 100%);
   background-size: 200% 100%;
   animation: liveShine 4s ease-in-out infinite;
 }
