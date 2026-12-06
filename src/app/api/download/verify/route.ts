@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getActiveProducts, isProductDeliveryReady } from "@/lib/product-config";
+import {
+  getActiveCatalogProducts,
+  getPdfProductForBundleDelivery,
+  isProductDeliveryReady,
+} from "@/lib/product-config";
 import { issueDownloadTicket } from "@/lib/download-ticket-store";
 import { verifyPaystackProductPurchase } from "@/lib/paystack-verification";
 import { isPreviewDeployment, isStagingVerificationBuild } from "@/lib/staging";
@@ -7,11 +11,49 @@ import { isPreviewDeployment, isStagingVerificationBuild } from "@/lib/staging";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+interface IssuedAsset {
+  key: string;
+  label: string;
+  productTitle: string;
+  ticket: string;
+  expiresAt: string;
+}
+
+interface UnavailableAsset {
+  key: string;
+  label: string;
+  productTitle: string;
+  unavailable: true;
+}
+
+type VerifyAsset = IssuedAsset | UnavailableAsset;
+
 function noStoreHeaders() {
   return {
     "Cache-Control": "no-store, private, max-age=0",
     "X-Robots-Tag": "noindex, nofollow, noarchive",
   };
+}
+
+/** Android bundles deliver two files: the APK and the PDF book edition. */
+function buildBundleAssets(reference: string) {
+  const assets: { key: string; label: string; referenceKey: string; ttlSeconds: number }[] = [];
+  assets.push({
+    key: "apk",
+    label: "Download Android app (APK)",
+    referenceKey: reference,
+    ttlSeconds: 2 * 60 * 60,
+  });
+  const pdfProduct = getPdfProductForBundleDelivery();
+  if (pdfProduct?.googleDriveFileId) {
+    assets.push({
+      key: "pdf",
+      label: "Download PDF book",
+      referenceKey: `${reference}#pdf`,
+      ttlSeconds: 2 * 60 * 60,
+    });
+  }
+  return assets;
 }
 
 export async function GET(request: NextRequest) {
@@ -38,10 +80,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    const catalog = await getActiveCatalogProducts();
     const product = await verifyPaystackProductPurchase(
       reference,
       secretKey,
-      getActiveProducts().filter(isProductDeliveryReady),
+      catalog.filter(isProductDeliveryReady),
     );
 
     if (!product) {
@@ -59,8 +102,53 @@ export async function GET(request: NextRequest) {
     }
 
     const ttlSeconds = product.category === "android-app-bundle" ? 2 * 60 * 60 : 15 * 60;
-    const issued = await issueDownloadTicket(reference, product.id, ttlSeconds);
-    if (!issued) {
+
+    // Plan the files this purchase authorizes. Android bundles authorize both
+    // the APK and the PDF edition; each gets its own independent one-time ticket.
+    const plan =
+      product.category === "android-app-bundle"
+        ? buildBundleAssets(reference).map((asset) => ({ ...asset, productId: asset.key === "pdf" ? (getPdfProductForBundleDelivery()?.id ?? "") : product.id }))
+        : [{ key: "pdf", label: "Download PDF", referenceKey: reference, ttlSeconds, productId: product.id }];
+
+    const assets: VerifyAsset[] = [];
+    let primaryTicket = "";
+    let primaryExpiresAt = "";
+
+    for (const asset of plan) {
+      if (!asset.productId) continue;
+      try {
+        const issued = await issueDownloadTicket(asset.referenceKey, asset.productId, asset.ttlSeconds);
+        if (issued) {
+          assets.push({
+            key: asset.key,
+            label: asset.label,
+            productTitle: asset.key === "pdf" && product.category === "pdf" ? product.title : (asset.key === "pdf" ? (getPdfProductForBundleDelivery()?.title ?? product.title) : product.title),
+            ticket: issued.token,
+            expiresAt: issued.expiresAt,
+          });
+          if (!primaryTicket) {
+            primaryTicket = issued.token;
+            primaryExpiresAt = issued.expiresAt;
+          }
+        } else {
+          assets.push({
+            key: asset.key,
+            label: asset.label,
+            productTitle: product.title,
+            unavailable: true,
+          });
+        }
+      } catch {
+        assets.push({
+          key: asset.key,
+          label: asset.label,
+          productTitle: product.title,
+          unavailable: true,
+        });
+      }
+    }
+
+    if (!primaryTicket) {
       return NextResponse.json(
         { error: "This payment's download authorization is already in use or has been fulfilled." },
         { status: 409, headers: noStoreHeaders() },
@@ -70,18 +158,19 @@ export async function GET(request: NextRequest) {
     const response = NextResponse.json(
       {
         success: true,
-        ticket: issued.token,
+        ticket: primaryTicket,
         productTitle: product.title,
-        expiresAt: issued.expiresAt,
+        expiresAt: primaryExpiresAt,
+        assets,
       },
       { headers: noStoreHeaders() },
     );
-    response.cookies.set("epm_download_auth", issued.token, {
+    response.cookies.set("epm_download_auth", primaryTicket, {
       httpOnly: true,
       sameSite: "strict",
       secure: process.env.NODE_ENV === "production",
       path: "/api/download",
-      expires: new Date(issued.expiresAt),
+      expires: new Date(primaryExpiresAt),
     });
     return response;
   } catch (error) {

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getProductById: vi.fn(),
+  getCatalogProductById: vi.fn(),
   isProductDeliveryReady: vi.fn(),
   ensureDownloadTicketSchema: vi.fn(),
   getSafeDatabaseErrorSummary: vi.fn(),
@@ -10,7 +10,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/product-config", () => ({
-  getProductById: mocks.getProductById,
+  getCatalogProductById: mocks.getCatalogProductById,
   isProductDeliveryReady: mocks.isProductDeliveryReady,
 }));
 vi.mock("@/lib/download-ticket-store", () => ({
@@ -53,7 +53,7 @@ describe("POST /api/paystack", () => {
     vi.clearAllMocks();
     process.env.PAYSTACK_SECRET_KEY = "sk_test_mock_only";
     process.env.DATABASE_URL = "postgres://localhost/mock";
-    mocks.getProductById.mockReturnValue(android);
+    mocks.getCatalogProductById.mockResolvedValue(android);
     mocks.isProductDeliveryReady.mockReturnValue(false);
     mocks.isPreviewDeployment.mockReturnValue(false);
     mocks.isStagingVerificationBuild.mockReturnValue(false);

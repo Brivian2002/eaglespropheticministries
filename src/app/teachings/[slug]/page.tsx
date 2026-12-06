@@ -5,17 +5,61 @@ import Link from "next/link";
 import { ArrowLeft, Calendar, User, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { fetchBloggerPostBySlug, fetchAllPostSlugs, stripHtml } from "@/lib/blogger-feed";
+import { fetchBloggerPostBySlug, fetchAllPostSlugs, stripHtml, type BlogPost } from "@/lib/blogger-feed";
 import { getHashtagStyle } from "@/lib/content-classifier";
+import { getAdminPostBySlug, listPublishedAdminPosts } from "@/lib/admin-db";
+import type { AdminPostRow } from "@/lib/admin-db";
 
 const BASE_URL = "https://eaglespropheticministries.vercel.app";
 
 // ISR: revalidate every hour
 export const revalidate = 3600;
 
+/** Maps a dashboard-managed post row onto the shared BlogPost shape. */
+function adminRowToBlogPost(row: AdminPostRow): BlogPost {
+  return {
+    id: `admin-${row.id}`,
+    title: row.title,
+    content: row.content,
+    summary: row.summary || stripHtml(row.content),
+    // Optional dashboard SEO overrides ride along in the shared shape.
+    ...(row.seo_title ? { seoTitle: row.seo_title } : {}),
+    ...(row.seo_description ? { seoDescription: row.seo_description } : {}),
+    published: (row.published_at ?? row.created_at).toISOString(),
+    updated: row.updated_at.toISOString(),
+    url: `/teachings/${row.slug}`,
+    slug: row.slug,
+    thumbnail: row.featured_image,
+    labels: row.labels,
+    author: row.author,
+  };
+}
+
+async function resolvePost(slug: string): Promise<BlogPost | null> {
+  try {
+    const internal = await getAdminPostBySlug(slug);
+    if (internal && internal.status === "published") {
+      return adminRowToBlogPost(internal);
+    }
+  } catch {
+    // Fall through to the Blogger archive when the content store is unreachable.
+  }
+  return fetchBloggerPostBySlug(slug);
+}
+
 export async function generateStaticParams() {
-  const slugs = await fetchAllPostSlugs();
-  return slugs.map((slug) => ({ slug }));
+  const slugs = new Set<string>();
+  try {
+    (await fetchAllPostSlugs()).forEach((slug) => slugs.add(slug));
+  } catch {
+    // Blogger slugs are optional when the feed is unreachable; dynamic rendering covers them.
+  }
+  try {
+    (await listPublishedAdminPosts(500)).forEach((row) => slugs.add(row.slug));
+  } catch {
+    // Dashboard posts are optional at build time; they render on demand.
+  }
+  return Array.from(slugs).map((slug) => ({ slug }));
 }
 
 export async function generateMetadata({
@@ -24,16 +68,19 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await fetchBloggerPostBySlug(slug);
+  const post = await resolvePost(slug);
 
   if (!post) {
     return { title: "Post Not Found" };
   }
 
-  const description = stripHtml(post.content, 160);
+  const description =
+    (post as BlogPost & { seoDescription?: string }).seoDescription || stripHtml(post.content, 160);
+  const seoTitle =
+    (post as BlogPost & { seoTitle?: string }).seoTitle || `${post.title} — Eagles Prophetic Ministries`;
 
   return {
-    title: `${post.title} — Eagles Prophetic Ministries`,
+    title: seoTitle,
     description,
     authors: [{ name: post.author || "Eagles Prophetic Ministries" }],
     alternates: { canonical: `${BASE_URL}/teachings/${post.slug}` },
@@ -97,7 +144,7 @@ export default async function PostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await fetchBloggerPostBySlug(slug);
+  const post = await resolvePost(slug);
 
   if (!post) {
     notFound();
@@ -136,11 +183,25 @@ export default async function PostPage({
     ...(post.thumbnail ? { image: post.thumbnail } : {}),
   };
 
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${BASE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Teachings", item: `${BASE_URL}/teachings` },
+      { "@type": "ListItem", position: 3, name: post.title },
+    ],
+  };
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <article className="max-w-3xl mx-auto px-4 md:px-8 py-8 md:py-12">

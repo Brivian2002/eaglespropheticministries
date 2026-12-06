@@ -83,7 +83,7 @@ export function Header() {
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden xl:flex items-center">
+        <nav className="hidden xl:flex items-center" aria-label="Primary">
           {navItems.map((item) => {
             const href = PAGE_PATHS[item.view];
             const isActive = pathname === href || (href !== "/" && pathname.startsWith(href));
@@ -91,11 +91,12 @@ export function Header() {
               <Link
                 key={item.view}
                 href={href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
                   "relative px-2.5 xl:px-3 py-2 text-[11px] xl:text-xs font-medium transition-all duration-300 rounded-md whitespace-nowrap",
                   isActive
-                    ? "text-royal bg-royal/5"
-                    : "text-muted-foreground hover:text-royal hover:bg-royal/5",
+                    ? "text-royal bg-royal/5 dark:text-gold"
+                    : "text-muted-foreground hover:text-royal hover:bg-royal/5 dark:hover:text-gold",
                   item.view === "support" && "text-gold hover:text-gold-dark hover:bg-gold/5"
                 )}
               >
@@ -108,11 +109,20 @@ export function Header() {
           })}
         </nav>
 
-        {/* Theme Toggle + Mobile Menu Button */}
+        {/* Theme Toggle + Book Store CTA + Mobile Menu Button */}
         <div className="flex items-center gap-2">
-          <div className="hidden xl:block">
-            <ThemeToggle />
-          </div>
+          <ThemeToggle />
+
+          <Button
+            asChild
+            size="sm"
+            className="hidden md:inline-flex bg-gold text-royal-dark font-semibold hover:bg-gold-dark shadow-gold/20"
+          >
+            <Link href="/bookstore">
+              <Library className="mr-1.5 h-4 w-4" />
+              Get the Book
+            </Link>
+          </Button>
 
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild className="xl:hidden">
@@ -165,6 +175,18 @@ export function Header() {
                     })}
                   </div>
                 </nav>
+                <div className="px-4 pb-2">
+                  <Button
+                    asChild
+                    onClick={() => setMobileOpen(false)}
+                    className="w-full bg-gold text-royal-dark font-semibold hover:bg-gold-dark"
+                  >
+                    <Link href="/bookstore">
+                      <Library className="mr-1.5 h-4 w-4" />
+                      Get the Book
+                    </Link>
+                  </Button>
+                </div>
                 <div className="border-t border-gold/20 p-4 flex items-center justify-between">
                   <p className="text-[10px] text-muted-foreground tracking-widest uppercase">
                     Preparing the Church for the Second Coming

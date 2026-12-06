@@ -1,65 +1,55 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { useTheme } from "./theme-provider";
+import { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
+import { AnimatePresence, motion } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/** Elegant sun/moon switch shared by the header, mobile menu, and admin bar. */
 export function ThemeToggle({ className }: { className?: string }) {
-  const { theme, setTheme } = useTheme();
-  const isWine = theme === "wine";
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const raf = window.requestAnimationFrame(() => setMounted(true));
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  const isDark = mounted && resolvedTheme === "dark";
 
   return (
     <button
-      onClick={() => setTheme(isWine ? "emerald" : "wine")}
+      onClick={() => setTheme(isDark ? "light" : "dark")}
       className={cn(
-        "relative flex items-center justify-center",
+        "relative flex items-center justify-center overflow-hidden",
         "w-10 h-10 rounded-full",
-        "bg-card border border-gold/20 hover:border-gold/40",
+        "bg-card border border-gold/25 hover:border-gold/50",
         "shadow-sm hover:shadow-md",
         "transition-all duration-300 cursor-pointer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
         className
       )}
-      aria-label={isWine ? "Switch to Green theme" : "Switch to Wine theme"}
-      title={isWine ? "Switch to Green theme" : "Switch to Wine theme"}
+      aria-label={mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle color theme"}
+      title={mounted ? (isDark ? "Switch to light mode" : "Switch to dark mode") : "Toggle color theme"}
+      type="button"
     >
-      <div className="relative w-6 h-6">
-        {/* Background circle — full circle */}
-        <div
-          className={cn(
-            "absolute inset-0 rounded-full transition-colors duration-500",
-            isWine ? "bg-royal" : "bg-emerald-600"
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.span
+          key={mounted ? (isDark ? "moon" : "sun") : "placeholder"}
+          initial={{ y: 14, opacity: 0, rotate: -60 }}
+          animate={{ y: 0, opacity: 1, rotate: 0 }}
+          exit={{ y: -14, opacity: 0, rotate: 60 }}
+          transition={{ duration: 0.25, ease: "easeOut" }}
+          className="flex items-center justify-center"
+        >
+          {mounted && isDark ? (
+            <Moon className="h-5 w-5 text-gold" />
+          ) : (
+            <Sun className="h-5 w-5 text-royal" />
           )}
-        />
-
-        {/* Foreground circle — creates the crescent/half-moon shape */}
-        <motion.div
-          className="absolute inset-0 rounded-full bg-card"
-          animate={{
-            x: isWine ? -1 : 3,
-            y: isWine ? -1 : -3,
-          }}
-          transition={{
-            type: "spring",
-            stiffness: 300,
-            damping: 25,
-          }}
-        />
-
-        {/* Small star/leaf indicator */}
-        <motion.div
-          className={cn(
-            "absolute w-1 h-1 rounded-full transition-colors duration-500",
-            isWine ? "bg-gold" : "bg-emerald-400"
-          )}
-          animate={{
-            x: isWine ? -2 : 3,
-            y: isWine ? -4 : -1,
-            scale: isWine ? 1 : 0.8,
-          }}
-          transition={{ type: "spring", stiffness: 400, damping: 20 }}
-        />
-      </div>
+        </motion.span>
+      </AnimatePresence>
     </button>
   );
 }

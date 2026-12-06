@@ -1,0 +1,62 @@
+import { NextResponse } from "next/server";
+import { getSetting } from "@/lib/admin-db";
+import { isStagingVerificationBuild } from "@/lib/staging";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+interface PublicBookPromo {
+  enabled: boolean;
+  heading: string;
+  description: string;
+  imageUrl: string;
+  ctaLabel: string;
+  ctaUrl: string;
+  repeatDays: number;
+  startAt: string | null;
+  endAt: string | null;
+}
+
+const DEFAULT_BOOK_PROMO: PublicBookPromo = {
+  enabled: false,
+  heading: "THE ENDTIMES PROPHETIC GUIDE",
+  description:
+    "Understand biblical end-times prophecy with Prophet Gabriel Christ Alorgo's essential guide.",
+  imageUrl: "/images/EPMBook.jpg",
+  ctaLabel: "Get Your Copy",
+  ctaUrl: "/bookstore",
+  repeatDays: 7,
+  startAt: null,
+  endAt: null,
+};
+
+const DEFAULT_HOMEPAGE = {
+  showGalleryHighlights: true,
+  showAnnouncements: true,
+  showNextEvent: true,
+};
+
+/** Public subset of dashboard settings consumed by the live website. */
+export async function GET() {
+  if (isStagingVerificationBuild()) {
+    return NextResponse.json({ bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE });
+  }
+  try {
+    const [bookPromo, homepage] = await Promise.all([
+      getSetting<PublicBookPromo>("bookPromo"),
+      getSetting<Partial<typeof DEFAULT_HOMEPAGE>>("homepage"),
+    ]);
+    return NextResponse.json(
+      {
+        bookPromo: bookPromo ? { ...DEFAULT_BOOK_PROMO, ...bookPromo } : DEFAULT_BOOK_PROMO,
+        homepage: { ...DEFAULT_HOMEPAGE, ...(homepage ?? {}) },
+      },
+      { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=120" } },
+    );
+  } catch {
+    return NextResponse.json(
+      { bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}

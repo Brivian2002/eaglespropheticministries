@@ -52,6 +52,44 @@ interface BlogPost {
   summary?: string;
 }
 
+/** Structured event managed from the ministry dashboard. */
+interface MinistryEvent {
+  id: string;
+  title: string;
+  description: string;
+  eventDate: string | null;
+  endDate: string | null;
+  location: string;
+  imageUrl: string | null;
+  registrationLink?: string | null;
+}
+
+function formatEventDate(dateStr: string | null): string {
+  if (!dateStr) return "Date to be announced";
+  try {
+    return new Date(dateStr).toLocaleDateString("en-US", {
+      weekday: "short",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    });
+  } catch {
+    return dateStr;
+  }
+}
+
+function formatEventTime(dateStr: string | null): string {
+  if (!dateStr) return "";
+  try {
+    return new Date(dateStr).toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /*  Utility helpers                                                    */
 /* ------------------------------------------------------------------ */
@@ -259,6 +297,73 @@ function AnnouncementCard({ post }: { post: BlogPost }) {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Dashboard-managed event card                                       */
+/* ------------------------------------------------------------------ */
+
+function MinistryEventCard({ event }: { event: MinistryEvent }) {
+  const startLabel = formatEventDate(event.eventDate);
+  const timeLabel = formatEventTime(event.eventDate);
+  const endLabel = event.endDate ? formatEventDate(event.endDate) : "";
+
+  return (
+    <Card className="overflow-hidden h-full flex flex-col border border-border hover:border-gold/40 hover:shadow-lg transition-all duration-300">
+      {event.imageUrl && (
+        <div className="relative aspect-[16/9] overflow-hidden bg-muted">
+          <Image
+            src={event.imageUrl}
+            alt={event.title}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+          />
+        </div>
+      )}
+      <CardContent className="flex-1 flex flex-col p-6">
+        <div className="flex items-center gap-2 flex-wrap mb-3">
+          <Badge className="text-[11px] uppercase tracking-wider font-semibold bg-royal/10 text-royal border border-royal/20 dark:bg-royal/20 dark:text-gold">
+            <CalendarDays className="h-3 w-3 mr-1" />
+            Ministry Event
+          </Badge>
+          {event.location && (
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground ml-auto">
+              <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              {event.location}
+            </span>
+          )}
+        </div>
+        <h3 className="text-xl font-bold font-[var(--font-playfair)] mb-2 line-clamp-2 text-foreground">
+          {event.title}
+        </h3>
+        <div className="flex items-center gap-1.5 text-sm text-royal dark:text-gold font-medium mb-2">
+          <CalendarDays className="h-4 w-4" />
+          <span>
+            {startLabel}
+            {timeLabel ? ` · ${timeLabel}` : ""}
+            {endLabel ? ` — ${endLabel}` : ""}
+          </span>
+        </div>
+        {event.description && (
+          <p className="text-muted-foreground leading-relaxed line-clamp-3 flex-1">
+            {event.description}
+          </p>
+        )}
+        {event.registrationLink && (
+          <a
+            href={event.registrationLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-lg bg-royal px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-royal-light dark:bg-gold dark:text-royal-dark dark:hover:bg-gold-dark"
+          >
+            Register for this event
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  Empty states                                                       */
 /* ------------------------------------------------------------------ */
 
@@ -304,6 +409,7 @@ export function EventsPage() {
   // All posts from Blogger (single fetch, no label filter)
   const [allPosts, setAllPosts] = useState<BlogPost[]>([]);
   const [loading, setLoading] = useState(true);
+  const [ministryEvents, setMinistryEvents] = useState<MinistryEvent[]>([]);
 
   const fetchAllPosts = useCallback(async () => {
     setLoading(true);
@@ -320,10 +426,22 @@ export function EventsPage() {
     }
   }, []);
 
+  const fetchMinistryEvents = useCallback(async () => {
+    try {
+      const res = await fetch("/api/events");
+      if (res.ok) {
+        const data = await res.json();
+        setMinistryEvents(data.events ?? []);
+      }
+    } catch {
+      /* silent */
+    }
+  }, []);
+
   useEffect(() => {
-    const load = async () => { await fetchAllPosts(); };
+    const load = async () => { await Promise.all([fetchAllPosts(), fetchMinistryEvents()]); };
     void load();
-  }, [fetchAllPosts]);
+  }, [fetchAllPosts, fetchMinistryEvents]);
 
   // Client-side classification using universal hashtag system
   const events = filterByCategory(allPosts, "event");
@@ -424,14 +542,44 @@ export function EventsPage() {
             {/* ============================================================= */}
             <TabsContent value="events">
               <section className="py-16 md:py-20">
-                <div className="container mx-auto px-4 md:px-8 max-w-5xl mx-auto">
+                <div className="container mx-auto px-4 md:px-8 max-w-5xl">
+                  {/* Dashboard-managed ministry events first */}
+                  {ministryEvents.length > 0 && (
+                    <motion.div
+                      initial="hidden"
+                      whileInView="visible"
+                      viewport={{ once: true, margin: "-80px" }}
+                      variants={stagger}
+                      className="mb-14"
+                    >
+                      <motion.div variants={fadeInUp} custom={0} className="mb-6">
+                        <h2 className="text-xl md:text-2xl font-bold font-[var(--font-playfair)] text-foreground">
+                          Upcoming Ministry Events
+                        </h2>
+                        <p className="text-sm text-muted-foreground mt-1">
+                          Gatherings published directly by the ministry office.
+                        </p>
+                      </motion.div>
+                      <motion.div variants={fadeInUp} custom={1} className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {ministryEvents.map((event) => (
+                          <MinistryEventCard key={event.id} event={event} />
+                        ))}
+                      </motion.div>
+                    </motion.div>
+                  )}
+
                   <motion.div
                     initial="hidden"
                     whileInView="visible"
                     viewport={{ once: true, margin: "-80px" }}
                     variants={stagger}
                   >
-                    <motion.div variants={fadeInUp} custom={0}>
+                    <motion.div variants={fadeInUp} custom={0} className={ministryEvents.length > 0 ? "mb-6" : ""}>
+                      {ministryEvents.length > 0 && (
+                        <h2 className="text-xl md:text-2xl font-bold font-[var(--font-playfair)] text-foreground mb-1">
+                          Event Reports &amp; Stories
+                        </h2>
+                      )}
                       {loading ? (
                         <SkeletonGrid />
                       ) : events.length > 0 ? (

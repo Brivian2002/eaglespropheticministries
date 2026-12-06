@@ -191,6 +191,33 @@ export function MediaPage() {
         if (!cancelled) setLoadingVideos(false);
       }
     }
+    // Dashboard-managed videos appear first, then the live channel feed.
+    (async () => {
+      try {
+        const res = await fetch("/api/videos");
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          const adminVideos = (data.videos || []).map(
+            (video: { videoId: string; title: string; description: string; thumbnail: string; publishedAt: string; url?: string }) => ({
+              videoId: video.videoId,
+              title: video.title,
+              description: video.description,
+              thumbnail: video.thumbnail,
+              publishedAt: video.publishedAt,
+              url: video.url || `https://www.youtube.com/watch?v=${video.videoId}`,
+            })
+          );
+          if (adminVideos.length > 0) {
+            setVideos((current) => {
+              const existing = new Set(current.map((item: YouTubeVideo) => item.videoId));
+              return [...adminVideos, ...current.filter((item: YouTubeVideo) => !existing.has(item.videoId))];
+            });
+          }
+        }
+      } catch {
+        /* dashboard videos are optional */
+      }
+    })();
     load();
     return () => { cancelled = true; };
   }, []);
@@ -249,6 +276,23 @@ export function MediaPage() {
   useEffect(() => {
     async function fetchGallery() {
       try {
+        // Dashboard-managed albums come first; Blogger post images follow.
+        try {
+          const adminRes = await fetch("/api/gallery");
+          if (adminRes.ok) {
+            const adminData = await adminRes.json();
+            const adminImages: GalleryImage[] = (adminData.images || []).map(
+              (image: { id: string; url: string; caption: string }) => ({
+                src: image.url,
+                caption: image.caption || "Ministry photograph",
+                postId: image.id,
+              })
+            );
+            if (adminImages.length > 0) setGalleryImages(adminImages);
+          }
+        } catch {
+          /* dashboard gallery is optional */
+        }
         // Fetch ALL posts — extract images from every post regardless of label.
         // The universal hashtag system means gallery images may be in any post.
         const res = await fetch("/api/blogger?maxResults=50");
@@ -262,12 +306,16 @@ export function MediaPage() {
               images.push({ src, caption: post.title, postId: post.id });
             }
           }
-          setGalleryImages(images.length > 0 ? images : FALLBACK_IMAGES);
+          setGalleryImages((current) => {
+            const base = current.filter((image) => image.src.includes("/api/media/") || image.src.startsWith("/images/"));
+            const merged = [...base, ...images];
+            return merged.length > 0 ? merged : FALLBACK_IMAGES;
+          });
         } else {
-          setGalleryImages(FALLBACK_IMAGES);
+          setGalleryImages((current) => (current.length > 0 ? current : FALLBACK_IMAGES));
         }
       } catch {
-        setGalleryImages(FALLBACK_IMAGES);
+        /* keep whatever loaded from the dashboard gallery */
       } finally {
         setLoadingGallery(false);
       }

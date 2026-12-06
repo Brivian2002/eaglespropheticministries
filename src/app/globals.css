@@ -93,36 +93,36 @@
 }
 
 .dark {
-  --background: #0d0505;
-  --foreground: #FFF8F0;
-  --card: #1a0a0a;
-  --card-foreground: #FFF8F0;
-  --popover: #1a0a0a;
-  --popover-foreground: #FFF8F0;
-  --primary: #B91C1C;
+  --background: #150a08;
+  --foreground: #f7ede2;
+  --card: #211210;
+  --card-foreground: #f7ede2;
+  --popover: #211210;
+  --popover-foreground: #f7ede2;
+  --primary: #c0392b;
   --primary-foreground: #ffffff;
-  --secondary: #2a1515;
-  --secondary-foreground: #F59E0B;
-  --muted: #1f0f0f;
-  --muted-foreground: #C4A882;
+  --secondary: #2c1a16;
+  --secondary-foreground: #f0b429;
+  --muted: #261613;
+  --muted-foreground: #c9ae8f;
   --accent: #D4AF37;
-  --accent-foreground: #0d0505;
+  --accent-foreground: #150a08;
   --destructive: oklch(0.704 0.191 22.216);
-  --border: #3d2020;
-  --input: #3d2020;
+  --border: #3d241e;
+  --input: #3d241e;
   --ring: #D4AF37;
-  --chart-1: #B91C1C;
+  --chart-1: #c0392b;
   --chart-2: #D4AF37;
-  --chart-3: #DC2626;
-  --chart-4: #F59E0B;
-  --chart-5: #92400E;
-  --sidebar: #1a0a0a;
-  --sidebar-foreground: #FFF8F0;
+  --chart-3: #e74c3c;
+  --chart-4: #f0b429;
+  --chart-5: #b8860b;
+  --sidebar: #211210;
+  --sidebar-foreground: #f7ede2;
   --sidebar-primary: #D4AF37;
-  --sidebar-primary-foreground: #0d0505;
-  --sidebar-accent: #2a1515;
-  --sidebar-accent-foreground: #F59E0B;
-  --sidebar-border: #3d2020;
+  --sidebar-primary-foreground: #150a08;
+  --sidebar-accent: #2c1a16;
+  --sidebar-accent-foreground: #f0b429;
+  --sidebar-border: #3d241e;
   --sidebar-ring: #D4AF37;
 }
 
@@ -132,6 +132,17 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+/* Dark mode keeps the royal-red identity on surfaces, but text sized in the
+   brand royal red would vanish on the deep maroon background — brighten it. */
+@layer utilities {
+  .dark .text-royal {
+    color: #e0806f;
+  }
+  .dark .text-gold-dark {
+    color: #ecc96b;
   }
 }
 
@@ -259,83 +270,10 @@ html {
   animation: pulse-gold 2s ease-in-out infinite;
 }
 
-/* ═══════════════════════════════════════════════════════════
-   THEME SWITCH — Emerald/Green-White Theme
-   ═══════════════════════════════════════════════════════════ */
-
-[data-theme="emerald"] {
-  /* Primary: deep emerald green */
-  --color-royal: #047857;
-  --color-royal-light: #059669;
-  --color-royal-dark: #064e3b;
-  /* Accent: warm gold (unchanged) */
-  /* Backgrounds */
-  --background: #f0fdf4;
-  --foreground: #052e16;
-  --card: #ffffff;
-  --card-foreground: #052e16;
-  --popover: #ffffff;
-  --popover-foreground: #052e16;
-  --primary: #047857;
-  --primary-foreground: #ffffff;
-  --secondary: #ecfdf5;
-  --secondary-foreground: #047857;
-  --muted: #f0fdf4;
-  --muted-foreground: #166534;
-  --accent: #D4AF37;
-  --accent-foreground: #052e16;
-  --border: #bbf7d0;
-  --input: #bbf7d0;
-  --ring: #047857;
-  --chart-1: #047857;
-  --chart-2: #D4AF37;
-  --chart-3: #059669;
-  --chart-4: #34d399;
-  --chart-5: #065f46;
-  --sidebar: #f0fdf4;
-  --sidebar-foreground: #052e16;
-  --sidebar-primary: #047857;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #ecfdf5;
-  --sidebar-accent-foreground: #047857;
-  --sidebar-border: #bbf7d0;
-  --sidebar-ring: #047857;
+/* Dark mode surfaces get a subtle warm vignette for an intentional look */
+.dark body {
+  background-image: radial-gradient(ellipse at top, rgba(212, 175, 55, 0.04) 0%, transparent 55%);
 }
-
-[data-theme="emerald"].dark {
-  --background: #022c22;
-  --foreground: #ecfdf5;
-  --card: #052e16;
-  --card-foreground: #ecfdf5;
-  --popover: #052e16;
-  --popover-foreground: #ecfdf5;
-  --primary: #059669;
-  --primary-foreground: #ffffff;
-  --secondary: #064e3b;
-  --secondary-foreground: #34d399;
-  --muted: #064e3b;
-  --muted-foreground: #a7f3d0;
-  --accent: #D4AF37;
-  --accent-foreground: #022c22;
-  --border: #065f46;
-  --input: #065f46;
-  --ring: #D4AF37;
-  --chart-1: #059669;
-  --chart-2: #D4AF37;
-  --chart-3: #34d399;
-  --chart-4: #6ee7b7;
-  --chart-5: #047857;
-  --sidebar: #052e16;
-  --sidebar-foreground: #ecfdf5;
-  --sidebar-primary: #D4AF37;
-  --sidebar-primary-foreground: #022c22;
-  --sidebar-accent: #064e3b;
-  --sidebar-accent-foreground: #34d399;
-  --sidebar-border: #065f46;
-  --sidebar-ring: #D4AF37;
-}
-
-/* Theme transitions are handled by the Tailwind @theme variables changing */
 
 /* ═══════════════════════════════════════════════════════════
    LIVE FEEL — Global Animations

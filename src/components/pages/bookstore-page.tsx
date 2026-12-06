@@ -1,9 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   AlertCircle,
+  ArrowRight,
+  BadgeCheck,
   BookOpen,
   CheckCircle2,
   CreditCard,
@@ -18,6 +21,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Smartphone,
+  Sparkles,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -25,11 +29,20 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const AMAZON_LISTING =
-  "https://www.amazon.com.au/ENDTIMES-PROPHETIC-Gabriel-Christ-Alorgo-ebook/dp/B0HDMBRRB2";
 const SELAR_LISTING = "https://selar.com/9n6015tb68";
 
-type FulfillmentState = "idle" | "verifying" | "ready" | "downloading" | "complete" | "expired" | "error";
+type FulfillmentState = "idle" | "verifying" | "ready" | "error" | "fulfilled";
+type AssetState = "available" | "downloading" | "complete" | "expired";
+
+interface DownloadAsset {
+  key: string;
+  label: string;
+  productTitle: string;
+  ticket: string;
+  expiresAt: string;
+  state: AssetState;
+  note?: string;
+}
 
 interface Product {
   id: string;
@@ -70,12 +83,10 @@ const FALLBACK_PRODUCTS: Product[] = [
     category: "android-app-bundle",
     contents: ["Android app", "Complete book PDF inside the app", "Audiobook inside the app"],
     fulfillmentNote: "Signed release v1.0.1 (versionCode 2), approximately 1.06 GB.",
-    releaseReady: false,
+    releaseReady: true,
     purchasable: false,
   },
 ];
-
-const resettableStates: FulfillmentState[] = ["complete", "expired"];
 
 export function BookStorePage() {
   const [products, setProducts] = useState<Product[]>(FALLBACK_PRODUCTS);
@@ -86,8 +97,7 @@ export function BookStorePage() {
   const [initError, setInitError] = useState("");
   const [fulfillment, setFulfillment] = useState<FulfillmentState>("idle");
   const [fulfillmentMessage, setFulfillmentMessage] = useState("");
-  const [ticket, setTicket] = useState("");
-  const [ticketExpiresAt, setTicketExpiresAt] = useState("");
+  const [assets, setAssets] = useState<DownloadAsset[]>([]);
   const [paymentReference, setPaymentReference] = useState("");
   const [productTitle, setProductTitle] = useState("");
   const verificationInProgress = useRef("");
@@ -123,22 +133,59 @@ export function BookStorePage() {
         throw new Error(data.error || "We could not confirm this payment. No download authorization was issued.");
       }
 
-      setTicket(data.ticket);
-      setTicketExpiresAt(data.expiresAt || "");
+      const issuedAssets: DownloadAsset[] = Array.isArray(data.assets)
+        ? data.assets.map(
+            (asset: {
+              key: string;
+              label?: string;
+              productTitle?: string;
+              ticket?: string;
+              expiresAt?: string;
+              unavailable?: boolean;
+            }) => ({
+              key: asset.key,
+              label:
+                asset.key === "apk"
+                  ? "Download Android app (APK)"
+                  : "Download PDF book",
+              productTitle: asset.productTitle || productTitle,
+              ticket: typeof asset.ticket === "string" ? asset.ticket : "",
+              expiresAt: typeof asset.expiresAt === "string" ? asset.expiresAt : data.expiresAt,
+              state: (typeof asset.ticket === "string" ? "available" : "expired") as AssetState,
+              note: asset.unavailable
+                ? "Already delivered or no longer available for this reference."
+                : undefined,
+            }),
+          )
+        : [
+            {
+              key: "pdf",
+              label: "Download PDF",
+              productTitle: data.productTitle || "your item",
+              ticket: data.ticket,
+              expiresAt: data.expiresAt || "",
+              state: "available" as AssetState,
+            },
+          ];
+
+      setAssets(issuedAssets);
       setProductTitle(data.productTitle || "your item");
       setPaymentReference("");
       setFulfillment("ready");
+
+      // Reflect the successful purchase in the storefront cards immediately.
       const currentUrl = new URL(window.location.href);
       currentUrl.searchParams.delete("trxref");
       currentUrl.searchParams.delete("reference");
       window.history.replaceState({}, "", `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`);
+      void fetchProducts();
     } catch (error) {
       setFulfillmentMessage(error instanceof Error ? error.message : "Payment verification failed.");
       setFulfillment("error");
     } finally {
       verificationInProgress.current = "";
     }
-  }, []);
+  }, [fetchProducts, productTitle]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => void fetchProducts(), 0);
@@ -153,73 +200,53 @@ export function BookStorePage() {
     return () => window.clearTimeout(timer);
   }, [verifyPayment]);
 
+  // Poll per-asset status while a download is running so the interface can
+  // confirm completion without guessing whether the file reached the device.
   useEffect(() => {
-    if (fulfillment !== "ready" || !ticketExpiresAt) return;
-    const remaining = Math.max(0, new Date(ticketExpiresAt).getTime() - Date.now());
-    const timer = window.setTimeout(() => {
-      setTicket("");
-      setFulfillmentMessage("The short-lived download authorization expired. Return to the store to start again if needed.");
-      setFulfillment("expired");
-    }, remaining);
-    return () => window.clearTimeout(timer);
-  }, [fulfillment, ticketExpiresAt]);
-
-  useEffect(() => {
-    if (!resettableStates.includes(fulfillment)) return;
-    const timer = window.setTimeout(() => {
-      setFulfillment("idle");
-      setFulfillmentMessage("");
-      setTicket("");
-      setTicketExpiresAt("");
-      setPaymentReference("");
-      setProductTitle("");
-    }, 5000);
-    return () => window.clearTimeout(timer);
-  }, [fulfillment]);
-
-  useEffect(() => {
-    if (fulfillment !== "downloading" || !ticket) return;
+    const downloading = assets.filter((asset) => asset.state === "downloading" && asset.ticket);
+    if (downloading.length === 0) return;
     let active = true;
     let requestRunning = false;
 
     const pollStatus = async () => {
-      if (requestRunning) return;
+      if (requestRunning || !active) return;
       requestRunning = true;
       try {
-        const response = await fetch("/api/download/status", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ticket }),
-          cache: "no-store",
-        });
-        const data = await response.json();
-        if (!active) return;
-        if (data.state === "consumed") {
-          setTicket("");
-          setFulfillmentMessage("");
-          setFulfillment("complete");
-        } else if (data.state === "issued") {
-          setFulfillmentMessage("The download did not finish. Your authorization is still available; you can try again.");
-          setFulfillment("ready");
-        } else if (data.state === "expired" || response.status === 404 || response.status === 410) {
-          setTicket("");
-          setFulfillmentMessage("The download authorization expired. Return to the store to start again if needed.");
-          setFulfillment("expired");
+        for (const asset of downloading) {
+          const response = await fetch("/api/download/status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ ticket: asset.ticket }),
+            cache: "no-store",
+          });
+          const data = await response.json();
+          if (!active) return;
+          setAssets((current) =>
+            current.map((item) => {
+              if (item.ticket !== asset.ticket) return item;
+              if (data.state === "consumed") return { ...item, state: "complete", note: "Delivered. The file finished streaming from the secure store." };
+              if (data.state === "issued") return { ...item, state: "available", note: "The download did not finish. Your authorization is still available — try again." };
+              if (data.state === "expired" || response.status === 404 || response.status === 410) {
+                return { ...item, state: "expired", note: "This authorization expired. Start again from the store." };
+              }
+              return item;
+            }),
+          );
         }
       } catch {
-        // Keep polling during transient network failures; the ticket remains server-side and time-limited.
+        // Keep polling during transient network failures; tickets stay valid server-side.
       } finally {
         requestRunning = false;
       }
     };
 
     void pollStatus();
-    const interval = window.setInterval(() => void pollStatus(), 2000);
+    const interval = window.setInterval(() => void pollStatus(), 2500);
     return () => {
       active = false;
       window.clearInterval(interval);
     };
-  }, [fulfillment, ticket]);
+  }, [assets]);
 
   const formatPrice = (amount: number) => `GHS ${(amount / 100).toFixed(2)}`;
 
@@ -257,8 +284,8 @@ export function BookStorePage() {
     }
   };
 
-  const startDownload = () => {
-    if (!ticket) return;
+  const startDownload = (asset: DownloadAsset) => {
+    if (!asset.ticket) return;
     let frame = document.getElementById("epm-download-frame") as HTMLIFrameElement | null;
     if (!frame) {
       frame = document.createElement("iframe");
@@ -271,100 +298,212 @@ export function BookStorePage() {
       document.body.appendChild(frame);
     }
     const form = document.createElement("form");
-    form.method = "GET";
+    form.method = "POST";
     form.action = "/api/download/stream";
     form.target = frame.name;
     form.style.display = "none";
+    const field = document.createElement("input");
+    field.type = "hidden";
+    field.name = "ticket";
+    field.value = asset.ticket;
+    form.appendChild(field);
     document.body.appendChild(form);
     form.submit();
     form.remove();
-    setFulfillmentMessage("The secure download is starting. If your connection drops, use the browser’s resume control or try Download again while this authorization is valid.");
-    setFulfillment("downloading");
+
+    setAssets((current) =>
+      current.map((item) =>
+        item.ticket === asset.ticket
+          ? { ...item, state: "downloading", note: "The secure download is starting. Large files can take a while; keep this page open." }
+          : item,
+      ),
+    );
+  };
+
+  const allDelivered = assets.length > 0 && assets.every((asset) => asset.state === "complete");
+  const anyExpired = assets.length > 0 && assets.every((asset) => asset.state === "expired");
+
+  const resetToStore = () => {
+    setFulfillment("idle");
+    setFulfillmentMessage("");
+    setAssets([]);
+    setProductTitle("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const flowTitle: Record<FulfillmentState, string> = {
     idle: "",
     verifying: "Checking payment",
     ready: "Your payment is verified",
-    downloading: "Secure download in progress",
-    complete: "Download finished",
-    expired: "Download authorization expired",
     error: "Payment verification needs attention",
+    fulfilled: "Purchase complete",
   };
 
   return (
     <main className="flex flex-col">
-      <header className="bg-royal px-4 py-6 md:px-8 md:py-8">
-        <div className="container mx-auto max-w-6xl">
+      <header className="relative overflow-hidden bg-royal px-4 py-10 md:px-8 md:py-14">
+        <div className="absolute inset-0 opacity-20" aria-hidden="true">
+          <Image src="/images/Ministeybanner.jpg" alt="" fill className="object-cover" />
+        </div>
+        <div className="absolute inset-0 bg-gradient-to-r from-royal-dark/80 via-royal/60 to-royal-dark/80" aria-hidden="true" />
+        <div className="container mx-auto max-w-6xl relative z-10">
+          <nav aria-label="Breadcrumb" className="mb-3 text-xs text-white/60">
+            <ol className="flex items-center gap-1.5">
+              <li><Link href="/" className="hover:text-gold">Home</Link></li>
+              <li aria-hidden="true">/</li>
+              <li aria-current="page" className="text-gold">Book Store</li>
+            </ol>
+          </nav>
           <p className="text-[10px] font-medium uppercase tracking-[0.3em] text-gold">Ministry Resources</p>
           <h1 className="mt-1 font-[var(--font-playfair)] text-2xl font-bold text-white md:text-3xl">Book Store</h1>
           <p className="mt-2 max-w-2xl text-sm text-white/75">
-            Choose the book format that suits you. Local checkout is securely verified before a private download is offered.
+            Get THE ENDTIMES PROPHETIC GUIDE by Prophet Gabriel Christ Alorgo. Local checkout is securely
+            verified with Paystack before a private download is released.
           </p>
+          <div className="mt-4 flex flex-wrap gap-2 text-[11px] text-white/70">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-black/20 px-3 py-1"><ShieldCheck className="h-3.5 w-3.5 text-gold" /> Verified payments</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-black/20 px-3 py-1"><Lock className="h-3.5 w-3.5 text-gold" /> Private file delivery</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/30 bg-black/20 px-3 py-1"><BadgeCheck className="h-3.5 w-3.5 text-gold" /> Official ministry edition</span>
+          </div>
         </div>
       </header>
 
       {fulfillment !== "idle" && (
         <section className="container mx-auto w-full max-w-6xl px-4 pt-6 md:px-8" aria-live="polite">
-          <Card className="border-royal/20 shadow-sm">
-            <CardContent className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <Card className="border-gold/30 shadow-md">
+            <CardContent className="p-5">
               <div className="flex items-start gap-3">
-                {fulfillment === "verifying" || fulfillment === "downloading" ? (
+                {fulfillment === "verifying" ? (
                   <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-royal" />
-                ) : fulfillment === "complete" ? (
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                ) : fulfillment === "error" || fulfillment === "expired" ? (
+                ) : fulfillment === "ready" ? (
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
+                ) : fulfillment === "error" ? (
                   <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                 ) : (
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-royal" />
+                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 )}
-                <div>
-                  <h2 className="font-semibold text-foreground">{flowTitle[fulfillment]}{productTitle ? ` — ${productTitle}` : ""}</h2>
+                <div className="flex-1">
+                  <h2 className="font-semibold text-foreground">
+                    {flowTitle[fulfillment]}
+                    {productTitle ? ` — ${productTitle}` : ""}
+                  </h2>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {fulfillmentMessage || (fulfillment === "ready"
-                      ? "Paystack confirmed the exact amount, currency, payment reference, and product. Start the download only when you are ready."
-                      : fulfillment === "verifying"
-                        ? "We are checking the transaction directly with Paystack; no download is available before confirmation."
-                        : fulfillment === "complete"
-                          ? "The server finished streaming the file. This notice will clear shortly."
-                          : "" )}
+                    {fulfillmentMessage ||
+                      (fulfillment === "ready"
+                        ? "Paystack confirmed the exact amount, currency, payment reference, and product. Start your downloads below."
+                        : fulfillment === "verifying"
+                          ? "We are checking the transaction directly with Paystack; no download is available before confirmation."
+                          : "")}
                   </p>
-                  {fulfillment === "ready" && ticketExpiresAt && (
-                    <p className="mt-1 text-xs text-muted-foreground">This one-time download authorization expires at {new Date(ticketExpiresAt).toLocaleTimeString()}.</p>
+                </div>
+                <div className="shrink-0">
+                  {fulfillment === "error" && paymentReference && (
+                    <Button onClick={() => void verifyPayment(paymentReference)} variant="outline" size="sm">
+                      <RefreshCw className="mr-2 h-4 w-4" /> Verify again
+                    </Button>
                   )}
                 </div>
               </div>
-              <div className="flex shrink-0 flex-wrap gap-2">
-                {fulfillment === "ready" && ticket && (
-                  <Button onClick={startDownload} className="bg-royal text-white hover:bg-royal-light">
-                    <Download className="mr-2 h-4 w-4" /> Download now
+
+              {fulfillment === "ready" && (
+                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                  {assets.map((asset) => (
+                    <div
+                      key={asset.key}
+                      className="flex flex-col gap-2 rounded-xl border border-border bg-muted/40 p-4"
+                    >
+                      <div className="flex items-center gap-2">
+                        {asset.key === "apk" ? (
+                          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-royal/10"><Smartphone className="h-5 w-5 text-royal" /></span>
+                        ) : (
+                          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-gold/10"><FileText className="h-5 w-5 text-gold-dark" /></span>
+                        )}
+                        <div>
+                          <p className="text-sm font-semibold text-foreground">{asset.productTitle}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {asset.key === "apk"
+                              ? "Android application file (about 1.06 GB)"
+                              : "The complete book as a PDF file"}
+                          </p>
+                        </div>
+                      </div>
+                      {asset.note && (
+                        <p className={`text-xs leading-relaxed ${asset.state === "complete" ? "text-emerald-700 dark:text-emerald-400" : asset.state === "expired" ? "text-amber-700 dark:text-amber-400" : "text-muted-foreground"}`}>
+                          {asset.note}
+                        </p>
+                      )}
+                      {asset.state === "downloading" && (
+                        <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Streaming securely — you can start the other download while this finishes.
+                        </p>
+                      )}
+                      <div className="mt-1">
+                        {asset.state === "complete" ? (
+                          <span className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700 dark:text-emerald-400">
+                            <CheckCircle2 className="h-4 w-4" /> Delivered
+                          </span>
+                        ) : asset.state === "expired" ? (
+                          <span className="inline-flex items-center gap-1.5 text-sm text-amber-700 dark:text-amber-400">
+                            <AlertCircle className="h-4 w-4" /> Authorization expired
+                          </span>
+                        ) : (
+                          <Button
+                            onClick={() => startDownload(asset)}
+                            className="w-full bg-royal text-white hover:bg-royal-light"
+                            disabled={asset.state === "downloading"}
+                          >
+                            <Download className="mr-2 h-4 w-4" />
+                            {asset.key === "apk" ? "Download Android app (APK)" : "Download PDF book"}
+                          </Button>
+                        )}
+                      </div>
+                      {asset.expiresAt && asset.state !== "complete" && (
+                        <p className="text-[11px] text-muted-foreground">
+                          One-time authorization expires at {new Date(asset.expiresAt).toLocaleTimeString()}.
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {fulfillment === "ready" && (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-muted/50 p-3">
+                  <p className="text-xs text-muted-foreground">
+                    {allDelivered
+                      ? "Both files were delivered. You can return to the store or explore more of the ministry."
+                      : anyExpired
+                        ? "Your download window closed. You can pay again any time — the ministry is notified of nothing until a purchase succeeds."
+                        : "Finished? Use the button to return to the Book Store."}
+                  </p>
+                  <Button onClick={resetToStore} variant="outline" size="sm">
+                    <ArrowRight className="mr-2 h-4 w-4" /> Return to Book Store
                   </Button>
-                )}
-                {fulfillment === "error" && paymentReference && (
-                  <Button onClick={() => void verifyPayment(paymentReference)} variant="outline">
-                    <RefreshCw className="mr-2 h-4 w-4" /> Verify again
-                  </Button>
-                )}
-              </div>
+                </div>
+              )}
             </CardContent>
           </Card>
         </section>
       )}
 
-      <section className="py-8 md:py-12">
+      <section className="py-10 md:py-14">
         <div className="container mx-auto max-w-6xl px-4 md:px-8">
-          <div className="mb-6 flex items-start gap-3">
+          <div className="mb-8 flex items-start gap-3">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/10">
               <BookOpen className="h-5 w-5 text-gold" />
             </div>
             <div>
-              <h2 className="font-[var(--font-playfair)] text-xl font-bold text-foreground">The Endtimes Prophetic Guide</h2>
-              <p className="mt-1 text-sm text-muted-foreground">Four ways to get the book, together in one place. Local prices are in Ghana cedis.</p>
+              <h2 className="font-[var(--font-playfair)] text-xl font-bold text-foreground">
+                The Endtimes Prophetic Guide
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Three ways to get the book, together in one place. Prices are in Ghana cedis.
+              </p>
             </div>
           </div>
 
           {productsError && (
-            <div className="mb-5 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
+            <div className="mb-6 flex items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-800 dark:text-amber-200">
               <AlertCircle className="h-5 w-5 shrink-0" />
               <span>{productsError}</span>
               <Button onClick={() => void fetchProducts()} variant="ghost" size="sm" className="ml-auto">
@@ -373,36 +512,62 @@ export function BookStorePage() {
             </div>
           )}
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-5 lg:grid-cols-3">
             {products.map((product) => {
               const isApp = product.category === "android-app-bundle";
+              const bundlePdf = products.find((item) => item.category === "pdf");
               return (
-                <Card key={product.id} className="flex h-full flex-col overflow-hidden rounded-xl border-border shadow-sm transition-shadow hover:shadow-md">
-                  <div className="relative h-44 bg-gradient-to-br from-[#fbfaf7] to-[#eee8da] p-3">
+                <Card
+                  key={product.id}
+                  className={`flex h-full flex-col overflow-hidden rounded-2xl border-border shadow-sm transition-all duration-300 hover:shadow-lg ${isApp ? "ring-1 ring-gold/40" : ""}`}
+                >
+                  <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-royal-dark via-royal to-royal-dark p-4">
+                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.18),transparent_60%)]" aria-hidden="true" />
+                    <div className="relative w-24">
                       <Image
                         src={product.coverImage || "/images/EPMBook.jpg"}
-                        alt="Cover of The Endtimes Prophetic Guide"
-                        fill
-                        sizes="(max-width: 640px) 100vw, (max-width: 1279px) 50vw, 25vw"
-                        className="rounded-lg object-contain p-2"
+                        alt="Cover of THE ENDTIMES PROPHETIC GUIDE by Prophet Gabriel Christ Alorgo"
+                        width={192}
+                        height={256}
+                        className="rounded-md object-contain shadow-xl ring-1 ring-gold/40"
                       />
-                  </div>
-                  <CardContent className="flex flex-1 flex-col p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <Badge variant="secondary" className="rounded-full bg-gold/10 text-[10px] uppercase tracking-wider text-gold-dark">
-                        {isApp && !product.releaseReady ? "Review only" : isApp ? "Android bundle" : "Digital PDF"}
-                      </Badge>
-                      <span className="text-lg font-bold text-royal">{formatPrice(product.price)}</span>
                     </div>
-                    <h3 className="mt-3 font-[var(--font-playfair)] text-base font-bold leading-snug text-foreground">{product.title}</h3>
+                    {isApp && (
+                      <span className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-royal-dark">
+                        <Sparkles className="h-3 w-3" /> Best value
+                      </span>
+                    )}
+                  </div>
+                  <CardContent className="flex flex-1 flex-col p-5">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge variant="secondary" className="rounded-full bg-gold/10 text-[10px] uppercase tracking-wider text-gold-dark dark:text-gold">
+                        {isApp ? "Android app + PDF bundle" : "Digital PDF"}
+                      </Badge>
+                      <span className="text-lg font-bold text-royal dark:text-gold">{formatPrice(product.price)}</span>
+                    </div>
+                    <h3 className="mt-3 font-[var(--font-playfair)] text-base font-bold leading-snug text-foreground">
+                      {isApp ? "Android App Bundle" : "Digital PDF Edition"}
+                    </h3>
                     <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{product.description}</p>
                     <ul className="mt-3 space-y-1.5 text-xs text-foreground/85">
-                        {product.contents.map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            {item.toLowerCase().includes("audio") ? <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> : isApp ? <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-gold" /> : <FileText className="mt-0.5 h-4 w-4 shrink-0 text-gold" />}
-                            <span>{item}</span>
-                          </li>
-                        ))}
+                      {product.contents.map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          {item.toLowerCase().includes("audio") ? (
+                            <Headphones className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                          ) : isApp ? (
+                            <Smartphone className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                          ) : (
+                            <FileText className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                          )}
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                      {isApp && bundlePdf && (
+                        <li className="flex items-start gap-2 text-muted-foreground">
+                          <Download className="mt-0.5 h-4 w-4 shrink-0 text-gold" />
+                          <span>After payment you can download the APK and the PDF separately</span>
+                        </li>
+                      )}
                     </ul>
                     {product.fulfillmentNote && (
                       <p className="mt-3 rounded-lg border border-amber-500/25 bg-amber-500/10 p-2.5 text-[11px] leading-relaxed text-amber-900 dark:text-amber-100">
@@ -410,17 +575,17 @@ export function BookStorePage() {
                       </p>
                     )}
                     <Button
-                      className="mt-auto pt-5 w-full bg-gold font-semibold text-royal-dark hover:bg-gold-dark"
+                      className="mt-auto w-full bg-gold py-5 font-semibold text-royal-dark hover:bg-gold-dark"
                       onClick={() => { setSelectedProduct(product); setInitError(""); }}
                       disabled={!product.purchasable}
-                      title={!product.purchasable ? "Checkout is not configured or the production release is pending" : undefined}
+                      title={!product.purchasable ? "Checkout is not configured or the release is pending" : undefined}
                     >
                       <CreditCard className="mr-2 h-4 w-4" />
-                      {isApp && !product.releaseReady ? "Release pending" : product.purchasable ? "Continue to checkout" : "Checkout unavailable"}
+                      {product.purchasable ? "Continue to checkout" : "Checkout unavailable"}
                     </Button>
                     {!product.purchasable && (
                       <p className="mt-2 text-center text-[11px] text-muted-foreground">
-                        {isApp && !product.releaseReady ? "Review-only; no payment will be started." : "No payment will be started here."}
+                        No payment will be started here.
                       </p>
                     )}
                   </CardContent>
@@ -428,66 +593,76 @@ export function BookStorePage() {
               );
             })}
 
-            <a href={AMAZON_LISTING} target="_blank" rel="noopener noreferrer" className="group h-full rounded-xl focus:outline-none focus:ring-2 focus:ring-royal">
-              <Card className="flex h-full flex-col overflow-hidden rounded-xl border-border shadow-sm transition-shadow group-hover:shadow-md">
-                <div className="relative h-44 bg-gradient-to-br from-[#fbfaf7] to-[#eee8da] p-3">
-                  <Image src="/images/EPMBook.jpg" alt="Cover of The Endtimes Prophetic Guide" fill sizes="(max-width: 640px) 100vw, (max-width: 1279px) 50vw, 25vw" className="rounded-lg object-contain p-2" />
-                  <div className="absolute right-3 top-3 rounded-md border border-black/5 bg-white/95 px-2.5 py-1 shadow-sm">
-                    <span className="block text-sm font-bold tracking-tight text-[#111]">amazon</span>
-                    <span className="-mt-0.5 block text-[9px] font-semibold text-[#333]">Kindle edition</span>
+            <a
+              href={SELAR_LISTING}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group h-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-royal"
+            >
+              <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-border shadow-sm transition-all duration-300 group-hover:shadow-lg">
+                <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-royal-dark via-royal to-royal-dark p-4">
+                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.18),transparent_60%)]" aria-hidden="true" />
+                  <div className="relative w-24">
+                    <Image
+                      src="/images/EPMBook.jpg"
+                      alt="Cover of THE ENDTIMES PROPHETIC GUIDE"
+                      width={192}
+                      height={256}
+                      className="rounded-md object-contain shadow-xl ring-1 ring-gold/40"
+                    />
                   </div>
-                </div>
-                <CardContent className="flex flex-1 flex-col p-4">
-                  <Badge variant="outline" className="w-fit rounded-full border-[#f0a43b] bg-[#fff8ed] text-[10px] uppercase tracking-wider text-[#7a4b09]">Kindle edition</Badge>
-                  <h3 className="mt-3 font-[var(--font-playfair)] text-base font-bold text-foreground">Buy on Amazon</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">THE ENDTIMES PROPHETIC GUIDE by Gabriel Christ Alorgo, edited by Bright Dumashie. Amazon checkout is separate from local Paystack checkout.</p>
-                  <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-royal">
-                    <span>Open Amazon Kindle listing</span><ExternalLink className="h-4 w-4" />
-                  </div>
-                </CardContent>
-              </Card>
-            </a>
-
-            <a href={SELAR_LISTING} target="_blank" rel="noopener noreferrer" className="group h-full rounded-xl focus:outline-none focus:ring-2 focus:ring-royal">
-              <Card className="flex h-full flex-col overflow-hidden rounded-xl border-border shadow-sm transition-shadow group-hover:shadow-md">
-                <div className="relative h-44 bg-gradient-to-br from-[#fbfaf7] to-[#eee8da] p-3">
-                  <Image src="/images/EPMBook.jpg" alt="Cover of The Endtimes Prophetic Guide" fill sizes="(max-width: 640px) 100vw, (max-width: 1279px) 50vw, 25vw" className="rounded-lg object-contain p-2" />
-                  <div className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md border border-black/5 bg-white/95 px-2 py-1 shadow-sm">
+                  <span className="absolute right-3 top-3 flex items-center gap-1.5 rounded-md border border-black/5 bg-white/95 px-2 py-1 shadow-sm">
                     <Image src="/images/selar-logo.png" alt="" width={18} height={18} className="rounded" />
                     <span className="text-xs font-bold text-[#262626]">Selar</span>
-                  </div>
+                  </span>
                 </div>
-                <CardContent className="flex flex-1 flex-col p-4">
-                  <Badge variant="outline" className="w-fit rounded-full border-emerald-600/25 bg-emerald-600/5 text-[10px] uppercase tracking-wider text-emerald-800">Ministry listing</Badge>
+                <CardContent className="flex flex-1 flex-col p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Badge variant="outline" className="w-fit rounded-full border-emerald-600/25 bg-emerald-600/5 text-[10px] uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
+                      Ministry listing
+                    </Badge>
+                    <span className="text-sm font-semibold text-muted-foreground">International</span>
+                  </div>
                   <h3 className="mt-3 font-[var(--font-playfair)] text-base font-bold text-foreground">Buy on Selar</h3>
-                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">Prefer Selar? Open the existing ministry listing on Selar’s secure platform.</p>
-                  <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-royal">
-                    <span>Open Selar listing</span><ExternalLink className="h-4 w-4" />
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+                    Prefer Selar? Open the ministry&rsquo;s existing listing on Selar&rsquo;s secure storefront for
+                    card and mobile-money checkout.
+                  </p>
+                  <div className="mt-auto flex items-center justify-between pt-5 text-xs font-semibold text-royal dark:text-gold">
+                    <span>Open Selar listing</span>
+                    <ExternalLink className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </div>
                 </CardContent>
               </Card>
             </a>
           </div>
 
-          <div className="mt-6 grid gap-2 sm:grid-cols-3">
+          <div className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
-              { icon: Lock, title: "Paystack checkout", text: "The server sets the product price; checkout starts only when you choose it." },
-              { icon: ShieldCheck, title: "Verified first", text: "Payment status, exact amount, currency, reference, and product are checked before download." },
-              { icon: Download, title: "Private file delivery", text: "A short-lived one-time authorization streams the file without publishing a Drive link." },
+              { icon: Lock, title: "Server-set pricing", text: "The checkout amount is set on the server, so prices cannot be manipulated from the browser." },
+              { icon: ShieldCheck, title: "Verified before delivery", text: "Paystack confirms status, exact amount, currency, reference, and product before any download is issued." },
+              { icon: Download, title: "Private, one-time delivery", text: "A short-lived authorization streams each file without ever publishing a public Drive link." },
             ].map(({ icon: Icon, title, text }) => (
               <div key={title} className="flex gap-3 rounded-xl border border-border bg-card p-4">
                 <Icon className="mt-0.5 h-5 w-5 shrink-0 text-gold" />
-                <div><p className="text-sm font-semibold text-foreground">{title}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{text}</p></div>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">{title}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{text}</p>
+                </div>
               </div>
             ))}
           </div>
 
           <Card className="mt-8 rounded-2xl border-border">
             <CardContent className="p-5">
-              <h2 className="text-sm font-semibold text-foreground">Need help?</h2>
+              <h2 className="text-sm font-semibold text-foreground">Need help with a purchase?</h2>
               <div className="mt-3 flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:gap-6">
-                <a href="mailto:eaglespropheticministries@gmail.com" className="flex items-center gap-2 hover:text-royal"><Mail className="h-4 w-4" /> eaglespropheticministries@gmail.com</a>
-                <a href="https://wa.me/233257870755" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-green-600"><MessageCircle className="h-4 w-4" /> WhatsApp: +233 257 870 755</a>
+                <a href="mailto:eaglespropheticministries@gmail.com" className="flex items-center gap-2 hover:text-royal dark:hover:text-gold">
+                  <Mail className="h-4 w-4" /> eaglespropheticministries@gmail.com
+                </a>
+                <a href="https://wa.me/233257870755" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 hover:text-green-600">
+                  <MessageCircle className="h-4 w-4" /> WhatsApp: +233 257 870 755
+                </a>
               </div>
             </CardContent>
           </Card>
@@ -495,34 +670,86 @@ export function BookStorePage() {
       </section>
 
       {selectedProduct && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}>
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/55 p-4"
+          role="presentation"
+          onMouseDown={(event) => { if (event.target === event.currentTarget) setSelectedProduct(null); }}
+        >
           <section role="dialog" aria-modal="true" aria-labelledby="purchase-title" className="w-full max-w-md rounded-2xl border border-border bg-background p-6 shadow-2xl">
             <div className="mb-5 flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs uppercase tracking-wider text-gold">Secure checkout</p>
-                <h2 id="purchase-title" className="mt-1 font-[var(--font-playfair)] text-lg font-bold text-foreground">{selectedProduct.title}</h2>
+                <h2 id="purchase-title" className="mt-1 font-[var(--font-playfair)] text-lg font-bold text-foreground">
+                  {selectedProduct.category === "android-app-bundle" ? "Android App Bundle" : "Digital PDF Edition"}
+                </h2>
               </div>
               <button type="button" onClick={() => setSelectedProduct(null)} aria-label="Close checkout dialog" className="rounded p-1 text-muted-foreground hover:text-foreground">×</button>
             </div>
             <div className="mb-5 flex items-center justify-between rounded-lg bg-muted p-3">
-              <span className="text-sm text-muted-foreground">Price</span>
-              <span className="text-lg font-bold text-royal">{formatPrice(selectedProduct.price)}</span>
+              <span className="text-sm text-muted-foreground">Total</span>
+              <span className="text-lg font-bold text-royal dark:text-gold">{formatPrice(selectedProduct.price)}</span>
             </div>
             {initError && <p role="alert" className="mb-4 rounded-lg border border-red-500/25 bg-red-500/10 p-3 text-sm text-red-600">{initError}</p>}
             <div className="space-y-4">
               <div>
                 <Label htmlFor="purchase-email">Email address</Label>
-                <Input id="purchase-email" type="email" autoComplete="email" placeholder="you@example.com" value={purchaseEmail} onChange={(event) => setPurchaseEmail(event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") void handlePurchase(selectedProduct); }} className="mt-1" />
+                <Input
+                  id="purchase-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  value={purchaseEmail}
+                  onChange={(event) => setPurchaseEmail(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === "Enter") void handlePurchase(selectedProduct); }}
+                  className="mt-1"
+                />
                 <p className="mt-1 text-xs text-muted-foreground">Paystack uses this email for your transaction receipt.</p>
               </div>
-              <Button onClick={() => void handlePurchase(selectedProduct)} disabled={initiating || !selectedProduct.purchasable} className="w-full bg-gold py-5 font-semibold text-royal-dark hover:bg-gold-dark">
+              <Button
+                onClick={() => void handlePurchase(selectedProduct)}
+                disabled={initiating || !selectedProduct.purchasable}
+                className="w-full bg-gold py-5 font-semibold text-royal-dark hover:bg-gold-dark"
+              >
                 {initiating ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Opening Paystack…</> : <><CreditCard className="mr-2 h-4 w-4" /> Continue to Paystack</>}
               </Button>
             </div>
-            <p className="mt-4 text-center text-[11px] text-muted-foreground"><Lock className="mr-1 inline h-3 w-3" />Payment details are entered on Paystack’s secure checkout.</p>
+            <p className="mt-4 text-center text-[11px] text-muted-foreground">
+              <Lock className="mr-1 inline h-3 w-3" /> Payment details are entered on Paystack&rsquo;s secure checkout. You will return here automatically.
+            </p>
           </section>
         </div>
       )}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: "https://eaglespropheticministries.vercel.app/" },
+                  { "@type": "ListItem", position: 2, name: "Book Store", item: "https://eaglespropheticministries.vercel.app/bookstore" },
+                ],
+              },
+              {
+                "@type": "Book",
+                name: "THE ENDTIMES PROPHETIC GUIDE",
+                author: { "@type": "Person", name: "Prophet Gabriel Christ Alorgo" },
+                bookFormat: "https://schema.org/EBook",
+                inLanguage: "en",
+                url: "https://eaglespropheticministries.vercel.app/bookstore",
+                image: "https://eaglespropheticministries.vercel.app/images/EPMBook.jpg",
+                publisher: { "@type": "Organization", name: "Eagles Prophetic Ministries" },
+                offers: [
+                  { "@type": "Offer", name: "Digital PDF edition", price: "160.00", priceCurrency: "GHS", availability: "https://schema.org/InStock", url: "https://eaglespropheticministries.vercel.app/bookstore" },
+                  { "@type": "Offer", name: "Android app bundle (PDF + audiobook)", price: "200.00", priceCurrency: "GHS", availability: "https://schema.org/InStock", url: "https://eaglespropheticministries.vercel.app/bookstore" },
+                ],
+              },
+            ],
+          }),
+        }}
+      />
     </main>
   );
 }

@@ -83,7 +83,7 @@ function CopyButton({ text, className }: { text: string; className?: string }) {
 function MTNLogo({ size = 44 }: { size?: number }) {
   return (
     <div
-      className="rounded-xl overflow-hidden flex-shrink-0 bg-white p-1"
+      className="rounded-xl overflow-hidden flex-shrink-0 bg-white p-1 dark:bg-white/95"
       style={{ width: size, height: size }}
     >
       <Image
@@ -102,7 +102,7 @@ function MTNLogo({ size = 44 }: { size?: number }) {
 function TelecelLogo({ size = 44 }: { size?: number }) {
   return (
     <div
-      className="rounded-xl overflow-hidden flex-shrink-0 bg-white p-1"
+      className="rounded-xl overflow-hidden flex-shrink-0 bg-white p-1 dark:bg-white/95"
       style={{ width: size, height: size }}
     >
       <Image

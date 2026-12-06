@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getProductById, isProductDeliveryReady } from "@/lib/product-config";
+import { getCatalogProductById, isProductDeliveryReady } from "@/lib/product-config";
 import { ensureDownloadTicketSchema } from "@/lib/download-ticket-store";
 import { getSafeDatabaseErrorSummary } from "@/lib/safe-database-error";
 import { isPreviewDeployment, isStagingVerificationBuild } from "@/lib/staging";
@@ -46,7 +46,7 @@ export async function POST(request: NextRequest) {
       if (!body.productId) {
         return NextResponse.json({ error: "Choose a bookstore item." }, { status: 400 });
       }
-      const product = getProductById(body.productId);
+      const product = await getCatalogProductById(body.productId);
       if (!product) {
         return NextResponse.json({ error: "Product not found or unavailable." }, { status: 404 });
       }
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       }
       if (!isProductDeliveryReady(product)) {
         return NextResponse.json(
-          { error: "The Android app is review-only until a production-signed release is available. No payment was started." },
+          { error: "This item is not currently released for sale. No payment was started." },
           { status: 503 },
         );
       }

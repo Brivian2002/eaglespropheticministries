@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /admin/
 Disallow: /api/
 
 Sitemap: https://eaglespropheticministries.vercel.app/sitemap.xml

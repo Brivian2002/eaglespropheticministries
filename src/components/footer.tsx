@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, Youtube, Facebook } from "lucide-react";
+import { Mail, Phone, Youtube, Facebook, BookOpen } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { PAGE_PATHS, type PageView } from "@/lib/store";
 
@@ -22,6 +22,28 @@ export function Footer() {
   return (
     <footer className="border-t border-gold/20 bg-royal text-primary-foreground">
       <div className="container mx-auto px-4 md:px-8 py-12">
+        {/* Book Store CTA band */}
+        <div className="mb-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-gradient-to-r from-royal-dark via-royal to-royal-dark p-6 md:flex-row">
+          <div className="text-center md:text-left">
+            <p className="text-xs uppercase tracking-[0.25em] text-gold">Ministry Bookstore</p>
+            <h3 className="mt-1 font-[var(--font-playfair)] text-lg font-bold text-white md:text-xl">
+              Get THE ENDTIMES PROPHETIC GUIDE today
+            </h3>
+            <p className="mt-1 text-sm text-primary-foreground/70">
+              Digital PDF, Android app bundle, and international checkout via Selar.
+            </p>
+          </div>
+          <Button
+            className="bg-gold font-semibold text-royal-dark hover:bg-gold-dark shrink-0"
+            asChild
+          >
+            <Link href="/bookstore">
+              <BookOpen className="mr-2 h-4 w-4" />
+              Visit the Book Store
+            </Link>
+          </Button>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
           {/* Ministry Info */}
           <div className="flex flex-col gap-4">

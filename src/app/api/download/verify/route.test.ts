@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getActiveProducts: vi.fn(),
+  getActiveCatalogProducts: vi.fn(),
+  getPdfProductForBundleDelivery: vi.fn(),
   isProductDeliveryReady: vi.fn(),
   issueDownloadTicket: vi.fn(),
   verifyPaystackProductPurchase: vi.fn(),
@@ -10,7 +11,8 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("@/lib/product-config", () => ({
-  getActiveProducts: mocks.getActiveProducts,
+  getActiveCatalogProducts: mocks.getActiveCatalogProducts,
+  getPdfProductForBundleDelivery: mocks.getPdfProductForBundleDelivery,
   isProductDeliveryReady: mocks.isProductDeliveryReady,
 }));
 vi.mock("@/lib/download-ticket-store", () => ({
@@ -57,7 +59,8 @@ describe("GET /api/download/verify", () => {
     vi.clearAllMocks();
     process.env.PAYSTACK_SECRET_KEY = "sk_test_mock_only";
     vi.stubEnv("NODE_ENV", "production");
-    mocks.getActiveProducts.mockReturnValue([pdf, android]);
+    mocks.getActiveCatalogProducts.mockResolvedValue([pdf, android]);
+    mocks.getPdfProductForBundleDelivery.mockReturnValue(pdf);
     mocks.isPreviewDeployment.mockReturnValue(false);
     mocks.isStagingVerificationBuild.mockReturnValue(false);
     setReady([pdf.id]);
@@ -132,6 +135,7 @@ describe("GET /api/download/verify", () => {
     expect(mocks.issueDownloadTicket).toHaveBeenCalledWith("mock_ref_004", pdf.id, 15 * 60);
     const body = await response.json();
     expect(body).toMatchObject({ success: true, ticket: "opaque-test-ticket-token", productTitle: pdf.title });
+    expect(body.assets).toHaveLength(1);
     expect(JSON.stringify(body)).not.toContain("test-private-drive-id");
     expect(JSON.stringify(body)).not.toContain("test-private-apk-id");
     const cookie = response.headers.get("set-cookie") ?? "";
@@ -142,13 +146,37 @@ describe("GET /api/download/verify", () => {
     expect(response.headers.get("cache-control")).toContain("no-store");
   });
 
-  it("sets the Android authorization lifetime to two hours when the release is ready", async () => {
-    setReady([android.id]);
-    mocks.getActiveProducts.mockReturnValue([android]);
+  it("issues separate APK and PDF tickets for an Android bundle purchase", async () => {
+    setReady([android.id, pdf.id]);
+    mocks.getActiveCatalogProducts.mockResolvedValue([pdf, android]);
     mocks.verifyPaystackProductPurchase.mockResolvedValue(android);
     const response = await GET(request("mock_ref_005"));
     expect(response.status).toBe(200);
     expect(mocks.issueDownloadTicket).toHaveBeenCalledWith("mock_ref_005", android.id, 2 * 60 * 60);
+    expect(mocks.issueDownloadTicket).toHaveBeenCalledWith("mock_ref_005#pdf", pdf.id, 2 * 60 * 60);
+    const body = await response.json();
+    expect(body.assets).toHaveLength(2);
+    expect(body.assets.map((a: { key: string }) => a.key)).toEqual(["apk", "pdf"]);
+    expect(JSON.stringify(body)).not.toContain("test-private-apk-id");
+    expect(JSON.stringify(body)).not.toContain("test-private-drive-id");
+  });
+
+  it("keeps the bundle purchasable when one asset ticket was already fulfilled", async () => {
+    setReady([android.id, pdf.id]);
+    mocks.getActiveCatalogProducts.mockResolvedValue([pdf, android]);
+    mocks.verifyPaystackProductPurchase.mockResolvedValue(android);
+    mocks.issueDownloadTicket
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({
+        token: "pdf-ticket-token",
+        expiresAt: "2026-11-23T20:00:00.000Z",
+      });
+    const response = await GET(request("mock_ref_008"));
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body.assets[0].unavailable).toBe(true);
+    expect(body.assets[1].ticket).toBe("pdf-ticket-token");
+    expect(body.ticket).toBe("pdf-ticket-token");
   });
 
   it("does not return a cookie when the payment reference already has a fulfilled ticket", async () => {

@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
-  getActiveProducts: vi.fn(),
+  getActiveCatalogProducts: vi.fn(),
   isProductDeliveryReady: vi.fn(),
   isPreviewDeployment: vi.fn(),
   isStagingVerificationBuild: vi.fn(),
 }));
 
 vi.mock("@/lib/product-config", () => ({
-  getActiveProducts: mocks.getActiveProducts,
+  getActiveCatalogProducts: mocks.getActiveCatalogProducts,
   isProductDeliveryReady: mocks.isProductDeliveryReady,
 }));
 vi.mock("@/lib/staging", () => ({
@@ -60,7 +60,7 @@ beforeEach(() => {
   process.env.PAYSTACK_SECRET_KEY = "sk_test_mock_only";
   mocks.isPreviewDeployment.mockReturnValue(false);
   mocks.isStagingVerificationBuild.mockReturnValue(false);
-  mocks.getActiveProducts.mockReturnValue(products);
+  mocks.getActiveCatalogProducts.mockResolvedValue(products);
   mocks.isProductDeliveryReady.mockImplementation((product: { id: string }) => product.id === products[0].id);
 });
 
@@ -74,7 +74,7 @@ afterEach(() => {
 });
 
 describe("GET /api/products", () => {
-  it("omits private file identifiers and keeps the Android item unavailable until the release flag is set", async () => {
+  it("omits private file identifiers and reports the release gate state", async () => {
     const response = await GET();
     expect(response.status).toBe(200);
     const body = await response.json();
@@ -83,6 +83,15 @@ describe("GET /api/products", () => {
     expect(serialized).not.toContain(privateApkId);
     expect(serialized).not.toContain("googleDriveFileId");
     expect(serialized).not.toContain("fileName");
+    // Release gate defaults to open; the explicit "false" flag closes it.
+    const android = body.products.find((product: { category: string }) => product.category === "android-app-bundle");
+    expect(android).toMatchObject({ releaseReady: true, purchasable: false });
+  });
+
+  it("marks the Android item release-pending when the flag is explicitly false", async () => {
+    process.env.EPM_ANDROID_APP_RELEASE_READY = "false";
+    const response = await GET();
+    const body = await response.json();
     const android = body.products.find((product: { category: string }) => product.category === "android-app-bundle");
     expect(android).toMatchObject({ releaseReady: false, purchasable: false });
   });

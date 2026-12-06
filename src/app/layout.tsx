@@ -32,13 +32,13 @@ export const metadata: Metadata = {
     siteName: "Eagles Prophetic Ministries",
     locale: "en_GH",
     type: "website",
-    images: [{ url: "/images/Ministrylogo.jpg", alt: "Eagles Prophetic Ministries" }],
+    images: [{ url: "/images/Ministeybanner.jpg", width: 1200, height: 630, alt: "Eagles Prophetic Ministries" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Eagles Prophetic Ministries",
     description: "Bible teaching, ministry resources, events, and media from Prophet Gabriel Christ Alorgo in Ghana.",
-    images: ["/images/Ministrylogo.jpg"],
+    images: ["/images/Ministeybanner.jpg"],
   },
   verification: {
     google: "rFXCJfN2PKInkfgkJx2gD9GTfN27-evXzaTyxQG2zGk",
@@ -46,10 +46,63 @@ export const metadata: Metadata = {
   other: { "google-adsense-account": "ca-pub-7744791430316817" },
 };
 
+/** Organization + WebSite structured data for rich search results. */
+const organizationJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "ReligiousOrganization",
+  name: "Eagles Prophetic Ministries",
+  alternateName: "EPM",
+  url: SITE_URL,
+  logo: `${SITE_URL}/images/Ministrylogo.jpg`,
+  image: `${SITE_URL}/images/Ministeybanner.jpg`,
+  description:
+    "A prophetic ministry founded by Prophet Gabriel Christ Alorgo, preparing the Church for the Second Coming of the Lord Jesus Christ through Bible teachings, prophetic insights, and published resources.",
+  founder: {
+    "@type": "Person",
+    name: "Prophet Gabriel Christ Alorgo",
+    jobTitle: "Founder and Lead Shepherd",
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressCountry: "GH",
+  },
+  contactPoint: {
+    "@type": "ContactPoint",
+    telephone: "+233-257-870-755",
+    email: "eaglespropheticministries@gmail.com",
+    contactType: "customer service",
+  },
+  sameAs: [
+    "https://www.youtube.com/@EaglesPropheticMinistries",
+    "https://www.facebook.com/Eaglespropheticministries/",
+    "https://www.tiktok.com/@eaglespropheticministrie",
+  ],
+};
+
+const websiteJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Eagles Prophetic Ministries",
+  url: SITE_URL,
+  publisher: {
+    "@type": "Organization",
+    name: "Eagles Prophetic Ministries",
+  },
+  inLanguage: "en-GH",
+};
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en-GH" suppressHydrationWarning>
       <body className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} antialiased bg-background text-foreground`}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         <ThemeProvider>
           <ClientShell>{children}</ClientShell>
           <Toaster />

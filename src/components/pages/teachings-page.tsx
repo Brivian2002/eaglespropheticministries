@@ -188,11 +188,27 @@ export function TeachingsPage() {
       setLoading(true);
       setApiError("");
       try {
-        const res = await fetch("/api/blogger?maxResults=50");
-        const data = await res.json();
+        // Blogger archive + dashboard-managed posts, merged newest first.
+        const [blogRes, adminRes] = await Promise.all([
+          fetch("/api/blogger?maxResults=50"),
+          fetch("/api/posts?maxResults=50").catch(() => null),
+        ]);
+        const data = await blogRes.json();
+        const adminData = adminRes && adminRes.ok ? await adminRes.json() : { posts: [] };
         if (!cancelled) {
           if (data.error) setApiError(data.error);
-          setAllPosts(data.posts || []);
+          const bloggerPosts: BlogPost[] = data.posts || [];
+          const adminPosts: BlogPost[] = (adminData.posts || []).map(
+            (p: { url: string }) => ({ ...p, url: p.url })
+          );
+          const merged = [...adminPosts, ...bloggerPosts]
+            .filter((post, index, list) =>
+              list.findIndex((candidate) => candidate.slug === post.slug) === index
+            )
+            .sort(
+              (a, b) => new Date(b.published).getTime() - new Date(a.published).getTime()
+            );
+          setAllPosts(merged);
         }
       } catch {
         if (!cancelled) {

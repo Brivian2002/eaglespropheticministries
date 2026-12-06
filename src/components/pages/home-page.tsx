@@ -6,6 +6,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import {
   ArrowRight,
   BookOpen,
+  CalendarDays,
   PlayCircle,
   ExternalLink,
   Clock,
@@ -22,6 +23,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { getPostCategoryLabel, getHashtagStyle } from "@/lib/content-classifier";
+import { HomeNoticeSection, type PublicAnnouncement } from "@/components/announcements";
 
 // ─── Animation Variants ───────────────────────────────────────────
 const fadeInUp = {
@@ -152,6 +154,10 @@ export function HomePage() {
   const [loadingVideos, setLoadingVideos] = useState(true);
   const [posts, setPosts] = useState<BloggerPost[]>([]);
   const [loadingPosts, setLoadingPosts] = useState(true);
+  const [notices, setNotices] = useState<PublicAnnouncement[]>([]);
+  const [galleryHighlights, setGalleryHighlights] = useState<{ id: string; url: string; caption: string }[]>([]);
+  const [nextEvent, setNextEvent] = useState<{ title: string; date: string } | null>(null);
+  const [homeSettings, setHomeSettings] = useState({ showGalleryHighlights: true, showAnnouncements: true, showNextEvent: true });
 
   // ─── Typing Effect ─────────────────────────────────────────────
   const tagline = useTypingEffect(
@@ -175,14 +181,25 @@ export function HomePage() {
     }
   }, []);
 
-  // ─── Fetch Blogger Posts ────────────────────────────────────────
+  // ─── Fetch Blogger Posts + dashboard-managed posts ────────────────
   const loadPosts = useCallback(async () => {
     try {
-      const res = await fetch("/api/blogger?maxResults=3");
-      if (res.ok) {
-        const data = await res.json();
-        setPosts(data.posts || []);
-      }
+      const [blogRes, adminRes] = await Promise.all([
+        fetch("/api/blogger?maxResults=3"),
+        fetch("/api/posts?maxResults=3").catch(() => null),
+      ]);
+      const data = blogRes.ok ? await blogRes.json() : { posts: [] };
+      const adminData = adminRes && adminRes.ok ? await adminRes.json() : { posts: [] };
+      const merged = [...(adminData.posts || []), ...(data.posts || [])]
+        .filter((post: BloggerPost, index: number, list: BloggerPost[]) =>
+          list.findIndex((candidate) => candidate.slug === post.slug) === index
+        )
+        .sort(
+          (a: BloggerPost, b: BloggerPost) =>
+            new Date(b.published).getTime() - new Date(a.published).getTime()
+        )
+        .slice(0, 3);
+      setPosts(merged);
     } catch {
       /* silent */
     } finally {
@@ -211,6 +228,70 @@ export function HomePage() {
     };
   }, [loadPosts]);
 
+  const loadNotices = async () => {
+    try {
+      const res = await fetch("/api/announcements");
+      if (res.ok) {
+        const data = await res.json();
+        setNotices((data.announcements || []).filter((item: PublicAnnouncement) => item.displayType === "home_notice"));
+      }
+    } catch { /* silent */ }
+  };
+
+  const loadGalleryHighlights = async () => {
+    try {
+      const res = await fetch("/api/gallery");
+      if (res.ok) {
+        const data = await res.json();
+        const featured = (data.images || []).filter((image: { featured: boolean }) => image.featured);
+        const picks = (featured.length > 0 ? featured : (data.images || [])).slice(0, 6);
+        setGalleryHighlights(picks);
+      }
+    } catch { /* silent */ }
+  };
+
+  const loadNextEvent = async () => {
+    try {
+      const res = await fetch("/api/events");
+      if (res.ok) {
+        const data = await res.json();
+        const now = Date.now();
+        const upcoming = (data.events || [])
+          .filter((event: { eventDate: string | null }) => event.eventDate && new Date(event.eventDate).getTime() > now)
+          .sort((a: { eventDate: string }, b: { eventDate: string }) => new Date(a.eventDate).getTime() - new Date(b.eventDate).getTime())[0];
+        if (upcoming) {
+          setNextEvent({
+            title: upcoming.title,
+            date: new Date(upcoming.eventDate).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }),
+          });
+        }
+      }
+    } catch { /* silent */ }
+  };
+
+
+  // ─── Dashboard-driven homepage data ─────────────────────────────
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const settingsRes = await fetch("/api/settings");
+        if (settingsRes.ok) {
+          const data = await settingsRes.json();
+          if (!cancelled && data?.homepage) setHomeSettings(data.homepage);
+        }
+      } catch { /* defaults are fine */ }
+      if (!cancelled) {
+        void loadNotices();
+        void loadGalleryHighlights();
+        void loadNextEvent();
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // ─── Smooth Scroll to Next Section ──────────────────────────────
   const scrollToContent = () => {
     const el = document.getElementById("about-snippet");
@@ -222,7 +303,7 @@ export function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════
           1. HERO — Cinematic, Full Viewport, Dynamic
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[88svh] flex items-center justify-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
           <Image
@@ -281,7 +362,7 @@ export function HomePage() {
         </motion.div>
 
         {/* Hero Content */}
-        <div className="relative z-10 container mx-auto px-4 md:px-8 py-32">
+        <div className="relative z-10 container mx-auto px-4 md:px-8 py-28 md:py-32">
           <motion.div
             initial="hidden"
             animate="visible"
@@ -353,8 +434,8 @@ export function HomePage() {
                 className="border-white/30 text-white hover:bg-white/10 hover:border-white/50 text-base px-8 py-6 backdrop-blur-sm transition-all duration-300 hover:scale-[1.02]"
                 asChild
               >
-                <Link href="/teachings">
-                  Explore Teachings <BookOpen className="h-4 w-4 ml-2" />
+                <Link href="/bookstore">
+                  Get the Book <BookOpen className="h-4 w-4 ml-2" />
                 </Link>
               </Button>
             </motion.div>
@@ -414,10 +495,17 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Ministry notices (dashboard-managed) */}
+      {homeSettings.showAnnouncements && notices.length > 0 && (
+        <section className="pb-6">
+          <HomeNoticeSection announcements={notices} />
+        </section>
+      )}
+
       {/* ═══════════════════════════════════════════════════════════════
           2. ABOUT SNIPPET — Asymmetric Layout
       ═══════════════════════════════════════════════════════════════ */}
-      <section id="about-snippet" className="py-20 md:py-28">
+      <section id="about-snippet" className="py-14 md:py-20">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -632,7 +720,7 @@ export function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════
           4. VIDEO SECTION — YouTube Integration
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="py-20 md:py-28">
+      <section className="py-14 md:py-20">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -759,6 +847,50 @@ export function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
+          4b. GALLERY HIGHLIGHTS — Dashboard-managed photographs
+      ═══════════════════════════════════════════════════════════════ */}
+      {homeSettings.showGalleryHighlights && galleryHighlights.length > 0 && (
+        <section className="py-14 md:py-20">
+          <div className="container mx-auto px-4 md:px-8 max-w-6xl">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-gold text-xs tracking-[0.3em] uppercase font-medium mb-2">Ministry Life</p>
+                <h2 className="text-2xl md:text-3xl font-bold font-[var(--font-playfair)] text-royal">
+                  From Our Photo Gallery
+                </h2>
+              </div>
+              <Button variant="outline" className="border-royal/20 text-royal hover:bg-royal/5 dark:border-gold/30 dark:text-gold dark:hover:bg-gold/10" asChild>
+                <Link href="/media">
+                  View gallery <ChevronRight className="h-3 w-3 ml-1" />
+                </Link>
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {galleryHighlights.map((image, index) => (
+                <motion.div
+                  key={image.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: "-60px" }}
+                  transition={{ delay: index * 0.06, duration: 0.5 }}
+                  className="relative aspect-[4/3] overflow-hidden rounded-xl border border-border"
+                >
+                  <Image
+                    src={image.url}
+                    alt={image.caption || "Ministry photograph"}
+                    fill
+                    className="object-cover transition-transform duration-500 hover:scale-105"
+                    sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 300px"
+                    unoptimized={image.url.startsWith("/api/") || image.url.startsWith("http")}
+                  />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ═══════════════════════════════════════════════════════════════
           5. BOOK HIGHLIGHT — Premium Product Showcase
       ═══════════════════════════════════════════════════════════════ */}
       <section className="py-20 md:py-28 bg-royal">
@@ -845,9 +977,67 @@ export function HomePage() {
       </section>
 
       {/* ═══════════════════════════════════════════════════════════════
+          5b. EVENTS + SUPPORT — Strategic CTA Band
+      ═══════════════════════════════════════════════════════════════ */}
+      <section className="pb-14 md:pb-20">
+        <div className="container mx-auto px-4 md:px-8 max-w-6xl">
+          <div className="grid gap-4 md:grid-cols-2">
+            <Link href="/events">
+              <Card className="group relative overflow-hidden rounded-2xl border-gold/20 bg-card transition-shadow duration-300 hover:shadow-lg h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-royal/5 via-transparent to-gold/10" aria-hidden="true" />
+                <CardContent className="relative z-10 flex items-start gap-4 p-6">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-royal/10">
+                    <CalendarDays className="h-5 w-5 text-royal" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-base font-bold font-[var(--font-playfair)] text-foreground group-hover:text-royal transition-colors">
+                      Join Our Next Gathering
+                    </h3>
+                    {homeSettings.showNextEvent && nextEvent ? (
+                      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                        Next: <span className="font-medium text-foreground">{nextEvent.title}</span> — {nextEvent.date}
+                      </p>
+                    ) : (
+                      <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                        Revival services, conferences, and prophetic gatherings — see what is coming up near you.
+                      </p>
+                    )}
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-royal dark:text-gold">
+                      View events <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+            <Link href="/support">
+              <Card className="group relative overflow-hidden rounded-2xl border-gold/20 bg-card transition-shadow duration-300 hover:shadow-lg h-full">
+                <div className="absolute inset-0 bg-gradient-to-br from-gold/10 via-transparent to-royal/5" aria-hidden="true" />
+                <CardContent className="relative z-10 flex items-start gap-4 p-6">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15">
+                    <Heart className="h-5 w-5 text-gold-dark" />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-base font-bold font-[var(--font-playfair)] text-foreground group-hover:text-royal transition-colors">
+                      Partner With the Ministry
+                    </h3>
+                    <p className="mt-1 text-sm text-muted-foreground leading-relaxed">
+                      Your giving helps carry prophetic teachings and the endtime message to more souls.
+                    </p>
+                    <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-gold-dark dark:text-gold">
+                      Support the work <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </div>
+                </CardContent>
+              </Card>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════════════════════════════════════════════════════════
           6. SOCIAL / COMMUNITY — Modern with Floating Animation
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="py-20 md:py-28">
+      <section className="py-14 md:py-20">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -882,7 +1072,7 @@ export function HomePage() {
                 whileHover={{ y: -4, scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
+                className="flex items-center gap-3 bg-card border border-border rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
               >
                 <div className="w-9 h-9 rounded-lg bg-red-600 flex items-center justify-center">
                   <PlayCircle className="h-4 w-4 text-white" />
@@ -901,7 +1091,7 @@ export function HomePage() {
                 whileHover={{ y: -4, scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
+                className="flex items-center gap-3 bg-card border border-border rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
               >
                 <div className="w-9 h-9 rounded-lg bg-[#1877F2] flex items-center justify-center">
                   <svg
@@ -926,7 +1116,7 @@ export function HomePage() {
                 whileHover={{ y: -4, scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
+                className="flex items-center gap-3 bg-card border border-border rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
               >
                 <div className="w-9 h-9 rounded-lg bg-gray-900 flex items-center justify-center">
                   <svg
@@ -951,7 +1141,7 @@ export function HomePage() {
                 whileHover={{ y: -4, scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="flex items-center gap-3 bg-white border border-gray-100 rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
+                className="flex items-center gap-3 bg-card border border-border rounded-xl px-5 py-3.5 shadow-sm hover:shadow-md transition-shadow duration-300 group"
               >
                 <div className="w-9 h-9 rounded-lg bg-[#25D366] flex items-center justify-center">
                   <svg
