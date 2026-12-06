@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-api";
 import { getSetting, listSettings, setSetting } from "@/lib/admin-db";
 import { parseBookPromoSettings } from "@/lib/admin-input";
+import { normalizeSiteTheme } from "@/lib/site-theme";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,6 +46,11 @@ export async function PUT(request: NextRequest) {
       }
       await setSetting("bookPromo", parsed.input);
       return NextResponse.json({ success: true, key: "bookPromo", value: parsed.input }, { headers: noStoreHeaders() });
+    }
+    if (body.key === "siteTheme") {
+      const value = normalizeSiteTheme(body.value);
+      await setSetting("siteTheme", value);
+      return NextResponse.json({ success: true, key: "siteTheme", value }, { headers: noStoreHeaders() });
     }
     if (body.key === "homepage") {
       if (!body.value || typeof body.value !== "object") {

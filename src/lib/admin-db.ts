@@ -238,6 +238,16 @@ async function ensureAdminSchema(): Promise<void> {
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_paystack_orders (
+        reference TEXT PRIMARY KEY, email TEXT NOT NULL DEFAULT '', customer_name TEXT NOT NULL DEFAULT '',
+        product_id TEXT NOT NULL DEFAULT '', product_title TEXT NOT NULL DEFAULT 'Donation',
+        amount INTEGER NOT NULL, currency TEXT NOT NULL CHECK (currency = 'GHS'),
+        status TEXT NOT NULL DEFAULT 'success' CHECK (status = 'success'), paid_at TIMESTAMPTZ NOT NULL,
+        metadata JSONB NOT NULL DEFAULT '{}'::jsonb, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`CREATE INDEX IF NOT EXISTS epm_paystack_orders_paid_at_idx ON epm_paystack_orders (paid_at DESC)`;
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_posts_status_idx ON epm_admin_posts (status, updated_at)`;
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_events_status_idx ON epm_admin_events (status, event_date)`;
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_gallery_album_idx ON epm_admin_gallery (album, visible)`;
@@ -743,6 +753,44 @@ export async function listPurchaseRecords(limit = 20): Promise<PurchaseRecordRow
   } catch {
     return [];
   }
+}
+
+export interface VerifiedOrderRow {
+  reference: string; email: string; customer_name: string; product_id: string; product_title: string;
+  amount: number; currency: "GHS"; status: "success"; paid_at: Date; created_at: Date;
+}
+
+export async function upsertVerifiedOrder(input: {
+  reference: string; email: string; customerName: string; productId: string; productTitle: string;
+  amount: number; paidAt: Date; metadata?: unknown;
+}): Promise<void> {
+  await ensureAdminSchema();
+  await getSql()`
+    INSERT INTO epm_paystack_orders
+      (reference, email, customer_name, product_id, product_title, amount, currency, status, paid_at, metadata, updated_at)
+    VALUES
+      (${input.reference}, ${input.email}, ${input.customerName}, ${input.productId}, ${input.productTitle}, ${input.amount}, 'GHS', 'success', ${input.paidAt}, ${JSON.stringify(input.metadata ?? {})}::jsonb, NOW())
+    ON CONFLICT (reference) DO UPDATE SET
+      email = EXCLUDED.email, customer_name = EXCLUDED.customer_name, product_id = EXCLUDED.product_id,
+      product_title = EXCLUDED.product_title, amount = EXCLUDED.amount, paid_at = EXCLUDED.paid_at, metadata = EXCLUDED.metadata, updated_at = NOW()
+  `;
+}
+
+export async function listVerifiedOrders(input: { page?: number; pageSize?: number; search?: string } = {}) {
+  await ensureAdminSchema();
+  const pageSize = Math.min(Math.max(input.pageSize ?? 20, 1), 100);
+  const page = Math.max(input.page ?? 1, 1);
+  const offset = (page - 1) * pageSize;
+  const search = (input.search ?? '').trim();
+  const pattern = `%${search}%`;
+  const condition = search ? getSql()`reference ILIKE ${pattern} OR email ILIKE ${pattern} OR product_title ILIKE ${pattern}` : getSql()`TRUE`;
+  const sql = getSql();
+  const [rows, count] = await Promise.all([
+    sql<VerifiedOrderRow[]>`SELECT reference, email, customer_name, product_id, product_title, amount, currency, status, paid_at, created_at FROM epm_paystack_orders WHERE ${condition} ORDER BY paid_at DESC LIMIT ${pageSize} OFFSET ${offset}`,
+    sql<{ total: string }[]>`SELECT COUNT(*)::TEXT AS total FROM epm_paystack_orders WHERE ${condition}`,
+  ]);
+  const total = Number(count[0]?.total ?? 0);
+  return { rows, total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
 export interface PurchaseStats {

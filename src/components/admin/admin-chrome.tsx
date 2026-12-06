@@ -38,6 +38,7 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/admin/announcements", label: "Announcements", icon: Megaphone, exact: false, superOnly: false },
   { href: "/admin/media", label: "Media Library", icon: Images, exact: false, superOnly: false },
   { href: "/admin/bookstore", label: "Bookstore", icon: Library, exact: false, superOnly: true },
+  { href: "/admin/orders", label: "Orders", icon: CreditCard, exact: false, superOnly: true },
   { href: "/admin/settings", label: "Settings", icon: CreditCard, exact: false, superOnly: true },
 ];
 
@@ -98,7 +99,7 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
               EPM Admin
             </Link>
             <span className="hidden rounded-full bg-royal/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-royal dark:text-gold sm:inline">
-              {role === "super" ? "Super admin" : role === "editor" ? "Editor" : "Dashboard"}
+              {role === "editor" ? "Editor" : "Dashboard"}
             </span>
           </div>
           <div className="flex items-center gap-2">

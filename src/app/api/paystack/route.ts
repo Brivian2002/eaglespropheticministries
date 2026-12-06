@@ -3,6 +3,7 @@ import { getCatalogProductById, isProductDeliveryReady } from "@/lib/product-con
 import { ensureDownloadTicketSchema } from "@/lib/download-ticket-store";
 import { getSafeDatabaseErrorSummary } from "@/lib/safe-database-error";
 import { isPreviewDeployment, isStagingVerificationBuild } from "@/lib/staging";
+import { fetchWithTimeout, RequestTimeoutError } from "@/lib/http";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -117,7 +118,7 @@ export async function POST(request: NextRequest) {
     };
     if (paymentType === "book") paystackBody.callback_url = `${callbackBase}/bookstore`;
 
-    const paystackResponse = await fetch("https://api.paystack.co/transaction/initialize", {
+    const paystackResponse = await fetchWithTimeout("https://api.paystack.co/transaction/initialize", {
       method: "POST",
       headers: {
         Authorization: `Bearer ${secretKey}`,
@@ -125,7 +126,7 @@ export async function POST(request: NextRequest) {
       },
       body: JSON.stringify(paystackBody),
       cache: "no-store",
-    });
+    }, 8_000);
 
     const payload = await paystackResponse.json().catch(() => null);
     const authorizationUrl = payload?.data?.authorization_url;
@@ -147,8 +148,8 @@ export async function POST(request: NextRequest) {
   } catch (error) {
     console.error("Paystack initialization failed:", error instanceof Error ? error.name : "unknown error");
     return NextResponse.json(
-      { error: "An unexpected error occurred. Please try again." },
-      { status: 500 },
+      { error: error instanceof RequestTimeoutError ? "Payment gateway timed out. Please try again." : "An unexpected error occurred. Please try again." },
+      { status: error instanceof RequestTimeoutError ? 504 : 500 },
     );
   }
 }

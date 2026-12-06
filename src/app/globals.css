@@ -59,19 +59,19 @@
 
 :root {
   --radius: 0.625rem;
-  --background: #FFF8F0;
-  --foreground: #1a0a0a;
+  --background: #ffffff;
+  --foreground: #17211b;
   --card: #ffffff;
   --card-foreground: #1a0a0a;
   --popover: #ffffff;
   --popover-foreground: #1a0a0a;
-  --primary: #8B0000;
+  --primary: #246b45;
   --primary-foreground: #ffffff;
   --secondary: #FFF1E6;
   --secondary-foreground: #8B0000;
   --muted: #FFF5EE;
   --muted-foreground: #6B4423;
-  --accent: #D4AF37;
+  --accent: #2f855a;
   --accent-foreground: #1a0a0a;
   --destructive: oklch(0.577 0.245 27.325);
   --border: #E8D5C0;

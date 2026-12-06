@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSetting } from "@/lib/admin-db";
 import { isStagingVerificationBuild } from "@/lib/staging";
+import { DEFAULT_SITE_THEME, normalizeSiteTheme } from "@/lib/site-theme";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -42,20 +43,22 @@ export async function GET() {
     return NextResponse.json({ bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE });
   }
   try {
-    const [bookPromo, homepage] = await Promise.all([
+    const [bookPromo, homepage, siteTheme] = await Promise.all([
       getSetting<PublicBookPromo>("bookPromo"),
       getSetting<Partial<typeof DEFAULT_HOMEPAGE>>("homepage"),
+      getSetting<unknown>("siteTheme"),
     ]);
     return NextResponse.json(
       {
         bookPromo: bookPromo ? { ...DEFAULT_BOOK_PROMO, ...bookPromo } : DEFAULT_BOOK_PROMO,
         homepage: { ...DEFAULT_HOMEPAGE, ...(homepage ?? {}) },
+        siteTheme: normalizeSiteTheme(siteTheme ?? DEFAULT_SITE_THEME),
       },
       { headers: { "Cache-Control": "public, max-age=60, stale-while-revalidate=120" } },
     );
   } catch {
     return NextResponse.json(
-      { bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE },
+      { bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE, siteTheme: DEFAULT_SITE_THEME },
       { headers: { "Cache-Control": "no-store" } },
     );
   }

@@ -2,24 +2,28 @@
 
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { readableRequestError } from "@/lib/http";
 
 export async function adminFetch<T>(
   url: string,
   options?: RequestInit,
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 10_000);
     const response = await fetch(url, {
-      cache: "no-store",
+      cache: "no-store", signal: controller.signal,
       headers: options?.body ? { "Content-Type": "application/json" } : undefined,
       ...options,
     });
+    window.clearTimeout(timeout);
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-      return { ok: false, error: (data as { error?: string } | null)?.error || `Request failed (${response.status}).` };
+      return { ok: false, error: (data as { error?: string } | null)?.error || readableRequestError(response.status) };
     }
     return { ok: true, data: data as T };
-  } catch {
-    return { ok: false, error: "Network error. Please check your connection." };
+  } catch (error) {
+    return { ok: false, error: error instanceof DOMException && error.name === "AbortError" ? "The request timed out. Please retry." : "Network error. Please check your connection." };
   }
 }
 

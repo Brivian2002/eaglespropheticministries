@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { Loader2, Save } from "lucide-react";
+import { Loader2, Save, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { MediaPicker } from "@/components/admin/media-picker";
 import { adminFetch, ErrorNote, SavedNote, toDateInputValue } from "@/components/admin/ui-bits";
+import { DEFAULT_SITE_THEME, SITE_THEME_PRESETS, normalizeSiteTheme, type SiteTheme } from "@/lib/site-theme";
 
 interface BookPromo {
   enabled: boolean;
@@ -32,6 +33,7 @@ interface HomepageSettings {
 export function SettingsManager() {
   const [promo, setPromo] = useState<BookPromo | null>(null);
   const [homepage, setHomepage] = useState<HomepageSettings | null>(null);
+  const [siteTheme, setSiteTheme] = useState<SiteTheme>(DEFAULT_SITE_THEME);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saved, setSaved] = useState(false);
@@ -55,6 +57,7 @@ export function SettingsManager() {
         startAt: null,
         endAt: null,
       });
+      setSiteTheme(normalizeSiteTheme(map.siteTheme ?? DEFAULT_SITE_THEME));
       setHomepage((map.homepage as HomepageSettings | undefined) ?? {
         showGalleryHighlights: true,
         showAnnouncements: true,
@@ -84,15 +87,16 @@ export function SettingsManager() {
       method: "PUT",
       body: JSON.stringify({ key: "bookPromo", value: payload }),
     });
+    const themeResult = await adminFetch("/api/admin/settings", { method: "PUT", body: JSON.stringify({ key: "siteTheme", value: siteTheme }) });
     const homeResult = await adminFetch("/api/admin/settings", {
       method: "PUT",
       body: JSON.stringify({ key: "homepage", value: homepage }),
     });
-    if (promoResult.ok && homeResult.ok) {
+    if (promoResult.ok && homeResult.ok && themeResult.ok) {
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2500);
     } else {
-      setError(promoResult.ok ? homeResult.ok ? "" : homeResult.error : promoResult.error);
+      setError(!promoResult.ok ? promoResult.error : !themeResult.ok ? themeResult.error : homeResult.error);
     }
     setSaving(false);
   };
@@ -193,6 +197,14 @@ export function SettingsManager() {
             <input type="checkbox" checked={homepage.showNextEvent} onChange={(event) => setHomepage({ ...homepage, showNextEvent: event.target.checked })} />
             Next upcoming event on the events banner
           </label>
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-xl border-border">
+        <CardContent className="space-y-4 p-4">
+          <div><h2 className="text-sm font-semibold text-foreground">Site color palette</h2><p className="mt-1 text-xs text-muted-foreground">The default is white. Choose a preset or set custom colors; changes apply across the public site.</p></div>
+          <div className="flex flex-wrap gap-2">{(Object.keys(SITE_THEME_PRESETS) as Array<keyof typeof SITE_THEME_PRESETS>).map((key) => <Button key={key} type="button" variant={siteTheme.preset === key ? "default" : "outline"} size="sm" onClick={() => setSiteTheme(SITE_THEME_PRESETS[key])}>{key === "light-green" ? "Light green" : key[0].toUpperCase() + key.slice(1)}</Button>)}<Button type="button" variant="outline" size="sm" onClick={() => setSiteTheme(DEFAULT_SITE_THEME)}><RotateCcw className="mr-2 h-4 w-4" />Reset</Button></div>
+          <div className="grid gap-3 sm:grid-cols-3"><label className="text-xs font-medium">Background<input type="color" value={siteTheme.background} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", background: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label><label className="text-xs font-medium">Accent<input type="color" value={siteTheme.accent} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", accent: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label><label className="text-xs font-medium">Primary<input type="color" value={siteTheme.primary} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", primary: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label></div>
         </CardContent>
       </Card>
 

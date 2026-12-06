@@ -1,4 +1,5 @@
 import type { ProductConfig } from "@/lib/product-config";
+import { fetchWithTimeout } from "@/lib/http";
 
 export interface PaystackTransaction {
   status?: unknown;
@@ -57,14 +58,13 @@ export async function verifyPaystackProductPurchase(
   products: readonly ProductConfig[],
   fetcher: typeof fetch = fetch,
 ): Promise<ProductConfig | null> {
-  const response = await fetcher(
-    `https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`,
-    {
-      method: "GET",
-      headers: { Authorization: `Bearer ${secretKey}` },
-      cache: "no-store",
-    },
-  );
+  const response = await (fetcher === fetch
+    ? fetchWithTimeout(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+        method: "GET", headers: { Authorization: `Bearer ${secretKey}` }, cache: "no-store",
+      }, 8_000)
+    : fetcher(`https://api.paystack.co/transaction/verify/${encodeURIComponent(reference)}`, {
+        method: "GET", headers: { Authorization: `Bearer ${secretKey}` }, cache: "no-store",
+      }));
 
   let payload: PaystackEnvelope | null = null;
   try {
