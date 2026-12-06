@@ -24,7 +24,7 @@ export function ClientShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="prachite-site min-h-screen flex flex-col">
       <WelcomeSplash />
       <Header />
 

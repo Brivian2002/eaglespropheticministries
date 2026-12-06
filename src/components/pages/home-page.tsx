@@ -233,7 +233,7 @@ export function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════
           1. HERO — Cinematic, Full Viewport, Dynamic
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="relative min-h-[82svh] flex items-center justify-center overflow-hidden">
+      <section className="relative min-h-[76svh] flex items-center overflow-hidden">
         {/* Background Image */}
         <div className="absolute inset-0">
           <Image
@@ -250,28 +250,10 @@ export function HomePage() {
           className="absolute inset-0 hero-gradient-overlay"
           style={{
             background:
-              "linear-gradient(180deg, rgba(16,23,19,0.82) 0%, rgba(16,23,19,0.58) 40%, rgba(16,23,19,0.82) 72%, rgba(16,23,19,0.96) 100%)",
+              "linear-gradient(90deg, rgba(16,35,29,0.97) 0%, rgba(16,35,29,0.92) 38%, rgba(16,35,29,0.62) 68%, rgba(16,35,29,0.30) 100%)",
           }}
         />
         <div className="hero-shimmer-overlay absolute inset-0" />
-
-        {/* Ministry Logo — Top Left */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.3, duration: 0.8 }}
-          className="absolute top-4 left-4 md:top-8 md:left-8 z-20"
-        >
-          <div className="w-12 h-12 md:w-16 md:h-16 rounded-full overflow-hidden ring-2 ring-gold/40 shadow-lg">
-            <Image
-              src="/images/Ministrylogo.jpg"
-              alt="Eagles Prophetic Ministries"
-              width={64}
-              height={64}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </motion.div>
 
         {/* Live Indicator Badge — Top Right */}
         <motion.div
@@ -297,11 +279,11 @@ export function HomePage() {
             initial="hidden"
             animate="visible"
             variants={stagger}
-            className="max-w-4xl mx-auto text-center"
+            className="max-w-6xl mr-auto text-left"
           >
             {/* Cross ornament */}
             <motion.div variants={fadeInUp} custom={0}>
-              <div className="flex items-center justify-center gap-3 mb-6">
+              <div className="flex items-center justify-start gap-3 mb-6">
                 <span className="w-10 h-[1px] bg-gold" />
                 <Church className="h-5 w-5 text-gold" />
                 <span className="w-10 h-[1px] bg-gold" />
@@ -337,7 +319,7 @@ export function HomePage() {
             <motion.div
               variants={fadeInUp}
               custom={3}
-              className="flex justify-center mb-8"
+              className="flex justify-start mb-8"
             >
               <div className="w-32 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent animate-shimmer" />
             </motion.div>
@@ -346,7 +328,7 @@ export function HomePage() {
             <motion.div
               variants={fadeInUp}
               custom={4}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
+              className="flex flex-col items-start gap-3 sm:flex-row sm:items-center mb-12"
             >
               <Button
                 size="lg"
@@ -372,7 +354,7 @@ export function HomePage() {
         </div>
 
         {/* Ministry focus */}
-        <div className="absolute bottom-20 left-0 right-0 z-10 text-center">
+        <div className="absolute bottom-16 left-0 z-10 hidden px-4 md:block md:px-8">
           <p className="text-[10px] font-medium uppercase tracking-[0.24em] text-white/65 sm:text-xs">Prophetic teaching · Ministry events · Christian resources</p>
         </div>
 
@@ -498,7 +480,7 @@ export function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════
           3. TEACHINGS PREVIEW — Dynamic Cards from Blogger
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="py-20 md:py-24 bg-ministry-dark">
+      <section className="py-16 md:py-20 bg-ministry-dark">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -518,10 +500,10 @@ export function HomePage() {
                   <BookOpen className="h-5 w-5 text-gold" />
                 </div>
                 <div>
-                  <h2 className="text-2xl md:text-3xl font-bold font-[var(--font-playfair)] text-white">
+                  <h2 className="text-2xl md:text-3xl font-bold font-[var(--font-playfair)] text-foreground">
                     Latest Posts
                   </h2>
-                  <p className="text-sm text-white/50">Recent content from the ministry</p>
+                  <p className="text-sm text-muted-foreground">Recent content from the ministry</p>
                 </div>
               </div>
               <Button
@@ -540,7 +522,7 @@ export function HomePage() {
               {loadingPosts ? (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {Array.from({ length: 3 }).map((_, i) => (
-                    <Card key={i} className="bg-royal-dark/50 border-white/5">
+                    <Card key={i} className="bg-card border-border">
                       <Skeleton className="aspect-video w-full rounded-t-lg" />
                       <CardContent className="p-5">
                         <Skeleton className="h-4 w-20 mb-3" />
@@ -555,7 +537,7 @@ export function HomePage() {
                   {posts.slice(0, 3).map((post) => (
                     <Link key={post.id} href={`/teachings/${post.slug}`}>
                     <Card
-                      className="bg-royal-dark/50 border-white/5 hover:border-gold/30 hover:shadow-gold transition-all duration-300 group overflow-hidden cursor-pointer"
+                      className="bg-card border-border hover:border-royal/30 hover:shadow-lg transition-all duration-300 group overflow-hidden cursor-pointer"
                     >
                       {/* Thumbnail */}
                       <div className="relative aspect-video overflow-hidden bg-muted">
@@ -587,13 +569,13 @@ export function HomePage() {
                         })()}
                       </div>
                       <CardContent className="p-5">
-                        <h3 className="text-sm font-semibold font-[var(--font-playfair)] text-white line-clamp-2 group-hover:text-gold transition-colors mb-2">
+                        <h3 className="text-sm font-semibold font-[var(--font-playfair)] text-foreground line-clamp-2 group-hover:text-royal transition-colors mb-2">
                           {post.title}
                         </h3>
-                        <p className="text-xs text-white/40 line-clamp-2 mb-3">
+                        <p className="text-xs text-muted-foreground line-clamp-2 mb-3">
                           {post.summary || post.content.replace(/<[^>]*>/g, "").slice(0, 120)}
                         </p>
-                        <div className="flex items-center gap-2 text-xs text-white/30">
+                        <div className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Clock className="h-3 w-3" />
                           <span>{formatDate(post.published)}</span>
                         </div>
@@ -603,9 +585,9 @@ export function HomePage() {
                   ))}
                 </div>
               ) : (
-                <div className="text-center py-16 bg-royal-dark/30 rounded-2xl border border-white/5">
+                <div className="text-center py-16 bg-secondary/70 rounded-2xl border border-border">
                   <BookOpen className="h-10 w-10 text-gold/30 mx-auto mb-4" />
-                  <p className="text-white/40 text-sm mb-4">
+                  <p className="text-muted-foreground text-sm mb-4">
                     Teaching content will appear here once the Blogger API is configured.
                   </p>
                   <Button
@@ -812,7 +794,7 @@ export function HomePage() {
       {/* ═══════════════════════════════════════════════════════════════
           5. BOOK HIGHLIGHT — Premium Product Showcase
       ═══════════════════════════════════════════════════════════════ */}
-      <section className="py-20 md:py-24 bg-ministry-dark">
+      <section className="py-16 md:py-20 bg-ministry-dark">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -824,7 +806,7 @@ export function HomePage() {
             <motion.div variants={fadeInUp} custom={0}>
               <div className="relative overflow-hidden rounded-2xl border border-gold/20 shadow-2xl book-showcase">
                 {/* Premium gradient background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-royal-dark via-royal to-royal-dark opacity-90" />
+                <div className="absolute inset-0 bg-gradient-to-br from-royal-dark via-[#234d40] to-royal-dark opacity-95" />
                 {/* Subtle gold glow/shine animation */}
                 <div className="absolute inset-0 book-shine" />
 

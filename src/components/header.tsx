@@ -14,6 +14,9 @@ import {
   Film,
   CalendarDays,
   Phone,
+  Mail,
+  Youtube,
+  Facebook,
   Home,
   User,
   Heart,
@@ -50,19 +53,37 @@ export function Header() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 w-full transition-all duration-300 border-b",
+        "sticky top-0 z-50 w-full transition-all duration-300 border-b border-[#f0e4dd]",
         scrolled
-          ? "bg-background/98 backdrop-blur-lg shadow-md border-gold/20"
-          : "bg-background/80 backdrop-blur-md border-transparent"
+          ? "bg-background/98 backdrop-blur-lg shadow-md"
+          : "bg-background/95 backdrop-blur-md"
       )}
     >
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 md:px-6">
+      <div className="border-b border-[#efd9ce] bg-[#fff3ed]">
+        <div className="container mx-auto flex min-h-8 items-center justify-between gap-3 px-4 text-[10px] text-[#53615a] md:px-6">
+          <div className="flex min-w-0 items-center gap-4">
+            <a href="tel:+233257870755" className="inline-flex items-center gap-1.5 whitespace-nowrap hover:text-royal">
+              <Phone className="h-3 w-3 text-royal" /> <span>+233 257 870 755</span>
+            </a>
+            <a href="mailto:eaglespropheticministries@gmail.com" className="hidden items-center gap-1.5 truncate hover:text-royal sm:inline-flex">
+              <Mail className="h-3 w-3 text-royal" /><span>eaglespropheticministries@gmail.com</span>
+            </a>
+          </div>
+          <div className="flex shrink-0 items-center gap-2.5" aria-label="Social media">
+            <a href="https://www.youtube.com/@EaglesPropheticMinistries" target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="transition-colors hover:text-royal"><Youtube className="h-3.5 w-3.5" /></a>
+            <a href="https://www.facebook.com/Eaglespropheticministries/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="transition-colors hover:text-royal"><Facebook className="h-3.5 w-3.5" /></a>
+            <a href="https://www.tiktok.com/@eaglespropheticministrie" target="_blank" rel="noopener noreferrer" aria-label="TikTok" className="text-[9px] font-bold transition-colors hover:text-royal">TK</a>
+          </div>
+        </div>
+      </div>
+
+      <div className="container mx-auto flex h-[72px] items-center justify-between px-4 md:px-6">
         {/* Logo */}
         <Link
           href="/"
           className="flex items-center gap-3 group"
         >
-          <div className="relative h-10 w-10 rounded-full overflow-hidden border-2 border-gold/60 shadow-gold group-hover:shadow-gold/50 transition-shadow">
+          <div className="relative h-11 w-11 rounded-full overflow-hidden border-2 border-royal/25 bg-[#fff3ed] shadow-sm transition-shadow group-hover:shadow-md">
             <Image
               src="/images/Ministrylogo.jpg"
               alt="Eagles Prophetic Ministries Logo"
@@ -73,7 +94,7 @@ export function Header() {
             />
           </div>
           <div className="hidden sm:flex flex-col">
-            <span className="text-sm font-bold tracking-wide text-royal font-[var(--font-playfair)] leading-tight">
+            <span className="text-sm font-bold tracking-wide text-foreground font-[var(--font-playfair)] leading-tight">
               Eagles Prophetic
             </span>
             <span className="text-[10px] text-muted-foreground tracking-widest uppercase">
@@ -116,11 +137,11 @@ export function Header() {
           <Button
             asChild
             size="sm"
-            className="hidden md:inline-flex bg-gold text-royal-dark font-semibold hover:bg-gold-dark shadow-gold/20"
-          >
-            <Link href="/bookstore">
-              <Library className="mr-1.5 h-4 w-4" />
-              Get the Book
+          className="hidden md:inline-flex bg-royal text-white font-semibold hover:bg-royal-light shadow-sm"
+        >
+            <Link href="/support">
+              <Heart className="mr-1.5 h-4 w-4" />
+              Support Us
             </Link>
           </Button>
 

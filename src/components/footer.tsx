@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Mail, Phone, Youtube, Facebook, BookOpen } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
@@ -20,8 +21,12 @@ const footerNav: { label: string; view: PageView }[] = [
 
 export function Footer() {
   return (
-    <footer className="border-t border-gold/20 bg-royal text-primary-foreground">
-      <div className="container mx-auto px-4 md:px-8 py-12">
+    <footer className="relative isolate overflow-hidden border-t border-royal/20 bg-[#12251f] text-white">
+      <div className="absolute inset-0 -z-10" aria-hidden="true">
+        <Image src="/images/Ministeybanner.jpg" alt="" fill sizes="100vw" className="object-cover object-center opacity-[0.13]" />
+        <div className="absolute inset-0 bg-[#10231d]/90" />
+      </div>
+      <div className="container relative z-10 mx-auto px-4 py-12 md:px-8">
         {/* Book Store CTA band */}
         <div className="mb-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-gradient-to-r from-royal-dark via-royal to-royal-dark p-6 md:flex-row">
           <div className="text-center md:text-left">
@@ -50,7 +55,7 @@ export function Footer() {
             <h3 className="text-lg font-bold font-[var(--font-playfair)] text-gold">
               Eagles Prophetic Ministries
             </h3>
-            <p className="text-sm text-primary-foreground/70 leading-relaxed">
+            <p className="text-sm text-white/70 leading-relaxed">
               A prophetic move of the endtime hosts of God. Preparing the Church
               for the Second Coming of the Lord Jesus Christ.
             </p>
@@ -71,7 +76,7 @@ export function Footer() {
                   href={PAGE_PATHS[item.view]}
                   className={item.view === "support"
                     ? "text-gold hover:text-gold-light text-sm inline-flex items-center"
-                    : "text-primary-foreground/70 hover:text-gold text-sm inline-flex items-center"
+                    : "text-white/70 hover:text-gold text-sm inline-flex items-center"
                   }
                 >
                   {item.label}
