@@ -34,13 +34,20 @@ export function getSql(): SqlClient {
 
 /** Runs the loader once per process and resets it when the schema fails. */
 export async function ensureSchemaOnce(
-  key: "admin" | "ticket",
+  key: "admin" | "ticket" | "admin-settings" | "admin-overview",
   loader: () => Promise<void>,
 ): Promise<void> {
-  const symbol = key === "admin" ? "__epmAdminSchema" : "__epmTicketSchema";
+  const symbol = {
+    admin: "__epmAdminSchema",
+    ticket: "__epmTicketSchema",
+    "admin-settings": "__epmAdminSettingsSchema",
+    "admin-overview": "__epmAdminOverviewSchema",
+  }[key];
   const globalsRef = globalThis as typeof globalThis & {
     __epmAdminSchema?: Promise<void>;
     __epmTicketSchema?: Promise<void>;
+    __epmAdminSettingsSchema?: Promise<void>;
+    __epmAdminOverviewSchema?: Promise<void>;
   };
   if (!globalsRef[symbol]) {
     globalsRef[symbol] = (async () => {

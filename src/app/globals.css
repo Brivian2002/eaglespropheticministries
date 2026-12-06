@@ -43,53 +43,53 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  /* Eagles Prophetic Ministries: forest green, ivory, wine and warm gold */
-  --color-royal: #641F36;
-  --color-royal-light: #85334C;
-  --color-royal-dark: #101713;
-  --color-gold: #E9C85B;
-  --color-gold-light: #F1D982;
-  --color-gold-dark: #B99B39;
-  --color-cream: #F7F8F4;
-  --color-ivory: #FFFDF7;
-  --color-ministry-dark: #101713;
-  --color-ministry-card: #1B2720;
-  --color-ministry-surface: #17211B;
+  /* Eagles Prophetic Ministries: warm white, wine red, vivid orange, and deep green */
+  --color-royal: #701A35;
+  --color-royal-light: #8B1E3F;
+  --color-royal-dark: #123B32;
+  --color-gold: #EF5318;
+  --color-gold-light: #FF8E5D;
+  --color-gold-dark: #C6400E;
+  --color-cream: #FBF7F3;
+  --color-ivory: #FFFDFB;
+  --color-ministry-dark: #123B32;
+  --color-ministry-card: #FFFFFF;
+  --color-ministry-surface: #EEF7F0;
 }
 
 :root {
   --radius: 0.625rem;
-  --background: #F7F8F4;
-  --foreground: #17211b;
-  --card: #fffefa;
-  --card-foreground: #17211b;
-  --popover: #fffefa;
-  --popover-foreground: #17211b;
-  --primary: #641F36;
+  --background: #FBF8F5;
+  --foreground: #35131d;
+  --card: #ffffff;
+  --card-foreground: #35131d;
+  --popover: #ffffff;
+  --popover-foreground: #35131d;
+  --primary: #701A35;
   --primary-foreground: #ffffff;
-  --secondary: #EAF0EA;
-  --secondary-foreground: #101713;
-  --muted: #EEF1EB;
-  --muted-foreground: #606B62;
-  --accent: #B9E6C5;
-  --accent-foreground: #101713;
+  --secondary: #EEF7F0;
+  --secondary-foreground: #123B32;
+  --muted: #F4EFEC;
+  --muted-foreground: #6D716D;
+  --accent: #FFF0E8;
+  --accent-foreground: #701A35;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: #DCE3DA;
-  --input: #DCE3DA;
-  --ring: #641F36;
-  --chart-1: #641F36;
-  --chart-2: #E9C85B;
-  --chart-3: #101713;
-  --chart-4: #B9E6C5;
-  --chart-5: #85334C;
-  --sidebar: #F7F8F4;
-  --sidebar-foreground: #17211b;
-  --sidebar-primary: #641F36;
+  --border: #E8DDD8;
+  --input: #E8DDD8;
+  --ring: #EF5318;
+  --chart-1: #701A35;
+  --chart-2: #EF5318;
+  --chart-3: #123B32;
+  --chart-4: #8BC99C;
+  --chart-5: #8B1E3F;
+  --sidebar: #FBF8F5;
+  --sidebar-foreground: #35131d;
+  --sidebar-primary: #EF5318;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #EAF0EA;
-  --sidebar-accent-foreground: #641F36;
-  --sidebar-border: #DCE3DA;
-  --sidebar-ring: #641F36;
+  --sidebar-accent: #EEF7F0;
+  --sidebar-accent-foreground: #123B32;
+  --sidebar-border: #E8DDD8;
+  --sidebar-ring: #EF5318;
 }
 
 .dark {
@@ -99,10 +99,10 @@
   --card-foreground: #F7F8F4;
   --popover: #1B2720;
   --popover-foreground: #F7F8F4;
-  --primary: #E9C85B;
+  --primary: #EF5318;
   --primary-foreground: #ffffff;
   --secondary: #243229;
-  --secondary-foreground: #E9C85B;
+  --secondary-foreground: #FF8E5D;
   --muted: #1B2720;
   --muted-foreground: #A7B3A9;
   --accent: #B9E6C5;
@@ -110,20 +110,20 @@
   --destructive: oklch(0.704 0.191 22.216);
   --border: #314139;
   --input: #314139;
-  --ring: #E9C85B;
-  --chart-1: #E9C85B;
-  --chart-2: #B9E6C5;
+  --ring: #EF5318;
+  --chart-1: #EF5318;
+  --chart-2: #8BC99C;
   --chart-3: #A44A69;
   --chart-4: #76B98A;
   --chart-5: #E8E6DC;
   --sidebar: #17211B;
   --sidebar-foreground: #F7F8F4;
-  --sidebar-primary: #E9C85B;
+  --sidebar-primary: #EF5318;
   --sidebar-primary-foreground: #101713;
   --sidebar-accent: #243229;
-  --sidebar-accent-foreground: #E9C85B;
+  --sidebar-accent-foreground: #FF8E5D;
   --sidebar-border: #314139;
-  --sidebar-ring: #E9C85B;
+  --sidebar-ring: #EF5318;
 }
 
 @layer base {
@@ -142,65 +142,59 @@
     color: #e0806f;
   }
   .dark .text-gold-dark {
-    color: #ecc96b;
+    color: #ff986d;
   }
 }
 
 /* Custom Ministry Styles */
 @layer utilities {
-  .bg-royal-gradient {
-    background: linear-gradient(135deg, #101713 0%, #26382d 35%, #641F36 68%, #E9C85B 100%);
+  .bg-royal-solid {
+    background: #123B32;
   }
 
-  .bg-royal-radial {
-    background: radial-gradient(ellipse at top center, #26382d 0%, #17211b 50%, #101713 100%);
+  .bg-royal-deep {
+    background: #123B32;
   }
 
-  .text-gradient-gold {
-    background: linear-gradient(135deg, #E9C85B 0%, #F3D982 50%, #E9C85B 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .text-accent-orange {
+    color: #EF5318;
   }
 
-  .text-gradient-royal {
-    background: linear-gradient(135deg, #641F36 0%, #85334C 50%, #E9C85B 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+  .text-accent-wine {
+    color: #701A35;
   }
 
   .border-gold {
-    border-color: #E9C85B;
+    border-color: #EF5318;
   }
 
   .border-royal {
-    border-color: #641F36;
+    border-color: #701A35;
   }
 
   .shadow-gold {
-    box-shadow: 0 0 20px rgba(233, 200, 91, 0.15);
+    box-shadow: 0 0 20px rgba(239, 83, 24, 0.18);
   }
 
   .shadow-royal {
-    box-shadow: 0 0 20px rgba(100, 31, 54, 0.15);
+    box-shadow: 0 0 20px rgba(112, 26, 53, 0.16);
   }
 
   .gold-ornament::before {
     content: '✦';
-    color: #E9C85B;
+    color: #EF5318;
     margin-right: 0.5rem;
   }
 
   .gold-ornament::after {
     content: '✦';
-    color: #E9C85B;
+    color: #EF5318;
     margin-left: 0.5rem;
   }
 
   .section-divider {
     height: 2px;
-    background: linear-gradient(90deg, transparent 0%, #E9C85B 20%, #641F36 50%, #E9C85B 80%, transparent 100%);
+    background: #EF5318;
   }
 }
 
@@ -214,12 +208,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #E9C85B;
+  background: #EF5318;
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B99B39;
+  background: #C6400E;
 }
 
 /* Smooth scrolling */
@@ -272,7 +266,7 @@ html {
 
 /* Dark mode surfaces get a subtle warm vignette for an intentional look */
 .dark body {
-  background-image: radial-gradient(ellipse at top, rgba(233, 200, 91, 0.04) 0%, transparent 55%);
+  background-image: none;
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -301,9 +295,7 @@ html {
 
 /* Shimmer effect for section dividers */
 .live-shimmer {
-  background: linear-gradient(90deg, transparent 0%, var(--color-gold, #E9C85B) 50%, transparent 100%);
-  background-size: 200% 100%;
-  animation: liveShine 4s ease-in-out infinite;
+  background: var(--color-gold, #EF5318);
 }
 
 /* Floating animation */
@@ -378,22 +370,22 @@ body, .bg-background, .bg-card, header, footer {
   --secondary-foreground: #35131d;
   --muted: #f5f1f2;
   --muted-foreground: #6d716d;
-  --accent: #eaf3ed;
+  --accent: #fff0e8;
   --accent-foreground: #35131d;
   --border: #eadde1;
   --input: #e3d9dc;
-  --ring: var(--epm-site-accent, #2f855a);
+  --ring: var(--epm-site-accent, #ef5318);
   --color-royal: var(--epm-site-primary, #701a35);
   --color-royal-light: #8b1e3f;
-  --color-royal-dark: #35131d;
-  --color-gold: var(--epm-site-accent, #2f855a);
-  --color-gold-light: #65a982;
-  --color-gold-dark: #216240;
+  --color-royal-dark: #123b32;
+  --color-gold: var(--epm-site-accent, #ef5318);
+  --color-gold-light: #ff8e5d;
+  --color-gold-dark: #c6400e;
   --color-cream: #fff8f6;
   --color-ivory: #fffdfb;
-  --color-ministry-dark: #fffdfb;
+  --color-ministry-dark: #123b32;
   --color-ministry-card: #ffffff;
-  --color-ministry-surface: #edf5f0;
+  --color-ministry-surface: #eef7f0;
 }
 
 .dark .prachite-site {
@@ -411,21 +403,22 @@ body, .bg-background, .bg-card, header, footer {
   --accent-foreground: #f7f8f4;
   --border: #314139;
   --input: #314139;
-  --primary: #e9c85b;
-  --primary-foreground: #101713;
-  --color-ministry-dark: #101713;
+  --primary: var(--epm-site-primary, #701a35);
+  --primary-foreground: #ffffff;
+  --color-ministry-dark: #123b32;
   --color-ministry-card: #18221d;
-  --color-ministry-surface: #17211b;
-  --color-royal: #e0806f;
-  --color-royal-light: #ff9ca9;
+  --color-ministry-surface: #172b23;
+  --color-royal: var(--epm-site-primary, #701a35);
+  --color-royal-light: #a84961;
   --color-royal-dark: #101713;
-  --color-gold: #e9c85b;
-  --color-gold-light: #f1d982;
-  --color-gold-dark: #ecc96b;
+  --color-gold: var(--epm-site-accent, #ef5318);
+  --color-gold-light: #ff986d;
+  --color-gold-dark: #c6400e;
 }
 
-.prachite-site .text-gradient-gold {
-  background-image: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
+.prachite-site .text-accent-orange {
+  background-image: none;
+  color: var(--color-gold);
 }
 
 /* Tailwind emitted the legacy brand utilities as fixed hex values, so override
@@ -470,20 +463,23 @@ body, .bg-background, .bg-card, header, footer {
   color: var(--color-royal);
 }
 
-.prachite-site .bg-royal-gradient {
-  background-image: linear-gradient(135deg, var(--color-royal-dark) 0%, var(--color-royal) 55%, var(--color-gold) 100%);
+.prachite-site .bg-royal-solid {
+  background-color: var(--color-royal-dark);
+  background-image: none;
 }
 
-.prachite-site .bg-royal-radial {
-  background-image: radial-gradient(ellipse at top center, var(--color-royal-light) 0%, var(--color-royal) 48%, var(--color-royal-dark) 100%);
+.prachite-site .bg-royal-deep {
+  background-color: var(--color-royal);
+  background-image: none;
 }
 
-.prachite-site .text-gradient-royal {
-  background-image: linear-gradient(135deg, var(--color-royal) 0%, var(--color-royal-light) 55%, var(--color-gold) 100%);
+.prachite-site .text-accent-wine {
+  background-image: none;
+  color: var(--color-royal);
 }
 
 .prachite-site .section-divider {
-  background: linear-gradient(90deg, transparent 0%, var(--color-gold) 20%, var(--color-royal) 50%, var(--color-gold) 80%, transparent 100%);
+  background: var(--color-gold);
 }
 
 .prachite-site :is([class~="bg-gold/5"]) { background-color: color-mix(in srgb, var(--color-gold) 5%, transparent); }

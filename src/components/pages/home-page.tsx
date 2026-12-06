@@ -245,12 +245,12 @@ export function HomePage() {
           />
         </div>
 
-        {/* Animated Gradient Overlay */}
+        {/* Solid green overlay */}
         <div
-          className="absolute inset-0 hero-gradient-overlay"
+          className="absolute inset-0 hero-solid-overlay"
           style={{
             background:
-              "linear-gradient(90deg, rgba(16,35,29,0.97) 0%, rgba(16,35,29,0.92) 38%, rgba(16,35,29,0.62) 68%, rgba(16,35,29,0.30) 100%)",
+              "rgba(16,35,29,0.78)",
           }}
         />
         <div className="hero-shimmer-overlay absolute inset-0" />
@@ -298,7 +298,7 @@ export function HomePage() {
             >
               Eagles Prophetic
               <br />
-              <span className="text-gradient-gold">Ministries</span>
+              <span className="text-accent-orange">Ministries</span>
             </motion.h1>
 
             {/* Animated Tagline — Typing Effect */}
@@ -321,7 +321,7 @@ export function HomePage() {
               custom={3}
               className="flex justify-start mb-8"
             >
-              <div className="w-32 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent animate-shimmer" />
+              <div className="w-32 h-[2px] bg-[#EF5318] animate-shimmer" />
             </motion.div>
 
             {/* CTA Buttons */}
@@ -422,7 +422,7 @@ export function HomePage() {
                   About The Ministry
                 </p>
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-12 h-[2px] bg-gradient-to-r from-gold to-gold-dark" />
+                  <div className="w-12 h-[2px] bg-[#EF5318]" />
                   <h2 className="text-3xl md:text-4xl font-bold font-[var(--font-playfair)] text-royal">
                     A Voice to This Generation
                   </h2>
@@ -552,11 +552,11 @@ export function HomePage() {
                             unoptimized
                           />
                         ) : (
-                          <div className="w-full h-full bg-gradient-to-br from-royal to-royal-dark flex items-center justify-center">
+                          <div className="w-full h-full bg-royal-dark flex items-center justify-center">
                             <BookOpen className="h-10 w-10 text-gold/30" />
                           </div>
                         )}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                        <div className="absolute inset-0 bg-black/35" />
                         {/* Category Badge — uses hashtag system */}
                         {post.labels && post.labels.length > 0 && (() => {
                           const catLabel = getPostCategoryLabel(post.labels);
@@ -709,8 +709,8 @@ export function HomePage() {
                               <PlayCircle className="h-8 w-8 text-royal ml-0.5" />
                             </div>
                           </div>
-                          {/* Duration-style bottom gradient */}
-                          <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-black/40 to-transparent" />
+                          {/* Duration label overlay */}
+                          <div className="absolute bottom-0 left-0 right-0 h-16 bg-black/40" />
                         </div>
                         <CardContent className="p-4">
                           <h3 className="text-sm font-semibold font-[var(--font-playfair)] text-foreground line-clamp-2 group-hover:text-royal transition-colors mb-2">
@@ -805,8 +805,8 @@ export function HomePage() {
           >
             <motion.div variants={fadeInUp} custom={0}>
               <div className="relative overflow-hidden rounded-2xl border border-gold/20 shadow-2xl book-showcase">
-                {/* Premium gradient background */}
-                <div className="absolute inset-0 bg-gradient-to-br from-royal-dark via-[#234d40] to-royal-dark opacity-95" />
+                {/* Solid premium background */}
+                <div className="absolute inset-0 bg-royal-dark opacity-95" />
                 {/* Subtle gold glow/shine animation */}
                 <div className="absolute inset-0 book-shine" />
 
@@ -839,7 +839,7 @@ export function HomePage() {
                     <h2 className="text-2xl md:text-3xl lg:text-4xl font-bold font-[var(--font-playfair)] text-white mb-2 leading-tight">
                       THE ENDTIMES
                       <br />
-                      <span className="text-gradient-gold">PROPHETIC GUIDE</span>
+                      <span className="text-accent-orange">PROPHETIC GUIDE</span>
                     </h2>
 
                     <p className="text-gold font-[var(--font-playfair)] text-sm mb-4">
@@ -885,7 +885,7 @@ export function HomePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <Link href="/events">
               <Card className="group relative overflow-hidden rounded-2xl border-gold/20 bg-card transition-shadow duration-300 hover:shadow-lg h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-royal/5 via-transparent to-gold/10" aria-hidden="true" />
+                <div className="absolute inset-0 bg-royal/5" aria-hidden="true" />
                 <CardContent className="relative z-10 flex items-start gap-4 p-6">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-royal/10">
                     <CalendarDays className="h-5 w-5 text-royal" />
@@ -912,7 +912,7 @@ export function HomePage() {
             </Link>
             <Link href="/support">
               <Card className="group relative overflow-hidden rounded-2xl border-gold/20 bg-card transition-shadow duration-300 hover:shadow-lg h-full">
-                <div className="absolute inset-0 bg-gradient-to-br from-gold/10 via-transparent to-royal/5" aria-hidden="true" />
+                <div className="absolute inset-0 bg-gold/10" aria-hidden="true" />
                 <CardContent className="relative z-10 flex items-start gap-4 p-6">
                   <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gold/15">
                     <Heart className="h-5 w-5 text-gold-dark" />
@@ -996,51 +996,9 @@ export function HomePage() {
           INJECTED STYLES (hero animations, book shine, etc.)
       ═══════════════════════════════════════════════════════════════ */}
       <style jsx global>{`
-        /* Hero animated shimmer overlay */
-        .hero-shimmer-overlay {
-          background: linear-gradient(
-            120deg,
-            transparent 30%,
-            rgba(233, 200, 91, 0.04) 50%,
-            transparent 70%
-          );
-          background-size: 200% 100%;
-          animation: heroShimmer 8s ease-in-out infinite;
-        }
-
-        @keyframes heroShimmer {
-          0%,
-          100% {
-            background-position: 200% 0;
-          }
-          50% {
-            background-position: -200% 0;
-          }
-        }
-
-        /* Book showcase shine animation */
+        .hero-shimmer-overlay,
         .book-shine {
-          background: linear-gradient(
-            105deg,
-            transparent 40%,
-            rgba(233, 200, 91, 0.06) 45%,
-            rgba(233, 200, 91, 0.12) 50%,
-            rgba(233, 200, 91, 0.06) 55%,
-            transparent 60%
-          );
-          background-size: 300% 100%;
-          animation: bookShine 6s ease-in-out infinite;
-          pointer-events: none;
-        }
-
-        @keyframes bookShine {
-          0%,
-          100% {
-            background-position: 200% 0;
-          }
-          50% {
-            background-position: -100% 0;
-          }
+          display: none;
         }
       `}</style>
     </div>

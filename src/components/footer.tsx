@@ -28,7 +28,7 @@ export function Footer() {
       </div>
       <div className="container relative z-10 mx-auto px-4 py-12 md:px-8">
         {/* Book Store CTA band */}
-        <div className="mb-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-gradient-to-r from-royal-dark via-royal to-royal-dark p-6 md:flex-row">
+        <div className="mb-10 flex flex-col items-center justify-between gap-4 rounded-2xl border border-gold/25 bg-royal-dark p-6 md:flex-row">
           <div className="text-center md:text-left">
             <p className="text-xs uppercase tracking-[0.25em] text-gold">Ministry Bookstore</p>
             <h3 className="mt-1 font-[var(--font-playfair)] text-lg font-bold text-white md:text-xl">

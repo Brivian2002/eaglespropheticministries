@@ -68,6 +68,6 @@ describe("GET /api/settings", () => {
     expect(response.status).toBe(200);
     expect(body.bookPromo.enabled).toBe(false);
     expect(body.homepage).toEqual({ showGalleryHighlights: true, showAnnouncements: true, showNextEvent: true });
-    expect(body.siteTheme).toMatchObject({ preset: "white", primary: "#701a35", accent: "#2f855a" });
+    expect(body.siteTheme).toMatchObject({ preset: "white", primary: "#701a35", accent: "#ef5318" });
   });
 });

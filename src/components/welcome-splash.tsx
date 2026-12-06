@@ -90,8 +90,8 @@ export function WelcomeSplash() {
       transition={{ duration: 0.8, ease: "easeInOut" }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
     >
-      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #101713 0%, #15382f 34%, #5b301f 58%, #17211b 80%, #101713 100%)" }} />
-      <div className="absolute inset-0 animate-pulse" style={{ background: "radial-gradient(ellipse at center, rgba(241,90,36,0.20) 0%, transparent 70%)" }} />
+      <div className="absolute inset-0" style={{ background: "#123B32" }} />
+      <div className="absolute inset-0 animate-pulse" style={{ background: "rgba(241,90,36,0.08)" }} />
       <div className="absolute inset-0 hero-shimmer-overlay" />
 
       <div className="relative z-10 text-center px-6 max-w-2xl">
@@ -145,7 +145,7 @@ export function WelcomeSplash() {
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
           transition={{ delay: 0.6, duration: 0.8 }}
-          className="w-24 h-[2px] bg-gradient-to-r from-transparent via-gold to-transparent mx-auto mt-8"
+          className="w-24 h-[2px] bg-[#EF5318] mx-auto mt-8"
         />
       </div>
 

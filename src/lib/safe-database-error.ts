@@ -30,3 +30,32 @@ export function getSafeDatabaseErrorSummary(error: unknown): SafeDatabaseErrorSu
 
   return { errorName, databaseCode, failureClass };
 }
+
+const FAILURE_GUIDANCE: Record<string, string> = {
+  "database-url-missing-or-invalid": "The production database connection is missing or invalid. Verify the Vercel Production DATABASE_URL.",
+  "permission-denied": "The database account may lack the schema or table permissions needed by the admin workspace.",
+  "authentication-failed": "Database authentication failed. Verify the Vercel Production DATABASE_URL and DATABASE_PASSWORD, if both are used.",
+  "connection-timeout": "The database did not respond within the connection window. Check provider availability, network access, and the pooler URL.",
+  "host-resolution-failed": "The database hostname could not be resolved. Verify the host and region in the production connection configuration.",
+  "connection-failed": "A database connection could not be established. Check the host, port, and provider availability.",
+  "network-policy-denied": "The database provider rejected the network connection. Verify its network and connection policies.",
+  "tls-connection-failed": "The secure database connection failed. Verify the provider's TLS requirements and connection URL.",
+  "schema-syntax-error": "An admin schema migration failed. Review the database provider's error logs or migration state.",
+  "database-relation-missing": "An admin database table is missing. Run the approved schema setup or migration flow.",
+  "database-error": "Check the production database connection and admin schema configuration.",
+};
+
+/** Create user-facing diagnostics from fixed labels only; never expose raw DB messages. */
+export function getSafeDatabaseFailure(error: unknown, action: string): {
+  error: string;
+  diagnostic: Pick<SafeDatabaseErrorSummary, "databaseCode" | "failureClass">;
+} {
+  const summary = getSafeDatabaseErrorSummary(error);
+  return {
+    error: `${action} ${FAILURE_GUIDANCE[summary.failureClass] ?? FAILURE_GUIDANCE["database-error"]}`,
+    diagnostic: {
+      databaseCode: summary.databaseCode,
+      failureClass: summary.failureClass,
+    },
+  };
+}

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getSql, ensureSchemaOnce } from "@/lib/db";
+import { ensureDownloadTicketSchema } from "@/lib/download-ticket-store";
 
 /**
  * Internal content store for the ministry dashboard. Blogger remains the
@@ -252,6 +253,75 @@ async function ensureAdminSchema(): Promise<void> {
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_events_status_idx ON epm_admin_events (status, event_date)`;
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_gallery_album_idx ON epm_admin_gallery (album, visible)`;
     await sql`CREATE INDEX IF NOT EXISTS epm_admin_videos_visible_idx ON epm_admin_videos (visible, sort_order)`;
+  });
+}
+
+/** Ensure only the tables required for overview counts; avoid unrelated legacy migrations. */
+async function ensureOverviewSchema(): Promise<void> {
+  await ensureSchemaOnce("admin-overview", async () => {
+    const sql = getSql();
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_posts (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), slug TEXT NOT NULL UNIQUE, title TEXT NOT NULL,
+        content TEXT NOT NULL DEFAULT '', summary TEXT NOT NULL DEFAULT '', labels TEXT[] NOT NULL DEFAULT '{}',
+        category TEXT NOT NULL DEFAULT 'blog', tags TEXT[] NOT NULL DEFAULT '{}', featured_image TEXT,
+        author TEXT NOT NULL DEFAULT 'Eagles Prophetic Ministries',
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'scheduled')),
+        seo_title TEXT, seo_description TEXT, published_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_posts ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft'`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_events (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+        event_date TIMESTAMPTZ, end_date TIMESTAMPTZ, location TEXT NOT NULL DEFAULT '', image_url TEXT,
+        registration_link TEXT, featured BOOLEAN NOT NULL DEFAULT FALSE,
+        status TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'published', 'scheduled')),
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS event_date TIMESTAMPTZ`;
+    await sql`ALTER TABLE epm_admin_events ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'draft'`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_videos (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), youtube_id TEXT NOT NULL, title TEXT NOT NULL,
+        description TEXT NOT NULL DEFAULT '', category TEXT NOT NULL DEFAULT 'message', thumbnail TEXT,
+        featured BOOLEAN NOT NULL DEFAULT FALSE, visible BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_videos ADD COLUMN IF NOT EXISTS visible BOOLEAN NOT NULL DEFAULT TRUE`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_gallery (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), album TEXT NOT NULL DEFAULT 'Ministry Gallery',
+        image_url TEXT NOT NULL, caption TEXT NOT NULL DEFAULT '', alt_text TEXT NOT NULL DEFAULT '',
+        featured BOOLEAN NOT NULL DEFAULT FALSE, visible BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_gallery ADD COLUMN IF NOT EXISTS album TEXT NOT NULL DEFAULT 'Ministry Gallery'`;
+    await sql`ALTER TABLE epm_admin_gallery ADD COLUMN IF NOT EXISTS visible BOOLEAN NOT NULL DEFAULT TRUE`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_announcements (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), title TEXT NOT NULL, message TEXT NOT NULL DEFAULT '',
+        image_url TEXT, cta_label TEXT, cta_url TEXT,
+        display_type TEXT NOT NULL DEFAULT 'popup' CHECK (display_type IN ('popup', 'banner', 'home_notice')),
+        priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('normal', 'important')),
+        start_at TIMESTAMPTZ, end_at TIMESTAMPTZ, active BOOLEAN NOT NULL DEFAULT FALSE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_announcements ADD COLUMN IF NOT EXISTS start_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE epm_admin_announcements ADD COLUMN IF NOT EXISTS end_at TIMESTAMPTZ`;
+    await sql`ALTER TABLE epm_admin_announcements ADD COLUMN IF NOT EXISTS active BOOLEAN NOT NULL DEFAULT FALSE`;
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_media (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(), filename TEXT NOT NULL, mime_type TEXT NOT NULL,
+        byte_size INTEGER NOT NULL, data BYTEA NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
   });
 }
 
@@ -615,8 +685,22 @@ export async function deleteAdminAnnouncement(id: string): Promise<boolean> {
 
 /* ── Settings (key/JSONB) ───────────────────────────────────────────── */
 
+async function ensureAdminSettingsSchema(): Promise<void> {
+  await ensureSchemaOnce("admin-settings", async () => {
+    const sql = getSql();
+    await sql`
+      CREATE TABLE IF NOT EXISTS epm_admin_settings (
+        key TEXT PRIMARY KEY,
+        value JSONB NOT NULL,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `;
+    await sql`ALTER TABLE epm_admin_settings ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`;
+  });
+}
+
 export async function getSetting<T>(key: string): Promise<T | null> {
-  await ensureAdminSchema();
+  await ensureAdminSettingsSchema();
   const rows = await getSql()<{ value: T }[]>`
     SELECT value FROM epm_admin_settings WHERE key = ${key} LIMIT 1
   `;
@@ -624,7 +708,7 @@ export async function getSetting<T>(key: string): Promise<T | null> {
 }
 
 export async function setSetting(key: string, value: unknown): Promise<void> {
-  await ensureAdminSchema();
+  await ensureAdminSettingsSchema();
   await getSql()`
     INSERT INTO epm_admin_settings (key, value, updated_at)
     VALUES (${key}, ${JSON.stringify(value)}::jsonb, NOW())
@@ -632,8 +716,23 @@ export async function setSetting(key: string, value: unknown): Promise<void> {
   `;
 }
 
+export async function setSettingsAtomically(settings: { key: string; value: unknown }[]): Promise<void> {
+  if (settings.length === 0) return;
+  await ensureAdminSettingsSchema();
+  const sql = getSql();
+  await sql.begin(async (transaction) => {
+    for (const { key, value } of settings) {
+      await transaction`
+        INSERT INTO epm_admin_settings (key, value, updated_at)
+        VALUES (${key}, ${JSON.stringify(value)}::jsonb, NOW())
+        ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()
+      `;
+    }
+  });
+}
+
 export async function listSettings(): Promise<{ key: string; value: unknown; updated_at: Date }[]> {
-  await ensureAdminSchema();
+  await ensureAdminSettingsSchema();
   return await getSql()<{ key: string; value: unknown; updated_at: Date }[]>`
     SELECT key, value, updated_at FROM epm_admin_settings ORDER BY key
   `;
@@ -742,8 +841,8 @@ export interface PurchaseRecordRow {
 }
 
 export async function listPurchaseRecords(limit = 20): Promise<PurchaseRecordRow[]> {
-  await ensureAdminSchema();
   try {
+    await ensureDownloadTicketSchema();
     return await getSql()<PurchaseRecordRow[]>`
       SELECT reference, product_id, state, issued_at, consumed_at, expires_at
       FROM epm_download_tickets
@@ -800,8 +899,8 @@ export interface PurchaseStats {
 }
 
 export async function getPurchaseStats(): Promise<PurchaseStats> {
-  await ensureAdminSchema();
   try {
+    await ensureDownloadTicketSchema();
     const rows = await getSql()<{ total: string; completed: string; active: string }[]>`
       SELECT
         COUNT(*)::TEXT AS total,
@@ -832,7 +931,7 @@ export interface AdminOverviewStats {
 }
 
 export async function getAdminOverviewStats(productCount: number): Promise<AdminOverviewStats> {
-  await ensureAdminSchema();
+  await ensureOverviewSchema();
   const [posts, events, videos, gallery, announcements, media, purchases] = await Promise.all([
     getSql()<{ total: string; published: string; drafts: string; scheduled: string }[]>`
       SELECT

@@ -75,6 +75,7 @@ describe("GET /api/admin/overview", () => {
 
     expect(response.status).toBe(503);
     expect(body.error).toContain("Dashboard totals could not be loaded");
+    expect(body.diagnostic.failureClass).toBe("database-error");
     expect(JSON.stringify(body)).not.toContain("database unavailable");
   });
 });

@@ -135,7 +135,7 @@ function TeachingCard({ post }: { post: BlogPost }) {
               unoptimized
             />
           ) : (
-            <div className="absolute inset-0 bg-gradient-to-br from-royal/10 via-royal/5 to-gold/10 flex items-center justify-center">
+            <div className="absolute inset-0 bg-royal/10 flex items-center justify-center">
               <div className="w-14 h-14 rounded-full bg-royal/10 flex items-center justify-center">
                 <BookOpen className="h-7 w-7 text-royal/50" />
               </div>
@@ -240,7 +240,7 @@ export function TeachingsPage() {
     <div className="flex flex-col">
       {/* HERO */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-royal-dark via-royal to-royal-dark" />
+        <div className="absolute inset-0 bg-royal-dark" />
         <div className="absolute inset-0 opacity-15">
           <Image src="/images/Ministeybanner.jpg" alt="" fill className="object-cover" />
         </div>

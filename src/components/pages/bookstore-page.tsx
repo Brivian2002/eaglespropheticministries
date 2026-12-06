@@ -345,7 +345,7 @@ export function BookStorePage() {
         <div className="absolute inset-0 opacity-20" aria-hidden="true">
           <Image src="/images/Ministeybanner.jpg" alt="" fill className="object-cover" />
         </div>
-        <div className="absolute inset-0 bg-gradient-to-r from-royal-dark/80 via-royal/60 to-royal-dark/80" aria-hidden="true" />
+        <div className="absolute inset-0 bg-royal-dark/80" aria-hidden="true" />
         <div className="container mx-auto max-w-6xl relative z-10">
           <nav aria-label="Breadcrumb" className="mb-3 text-xs text-white/60">
             <ol className="flex items-center gap-1.5">
@@ -521,8 +521,8 @@ export function BookStorePage() {
                   key={product.id}
                   className={`flex h-full flex-col overflow-hidden rounded-2xl border-border shadow-sm transition-all duration-300 hover:shadow-lg ${isApp ? "ring-1 ring-gold/40" : ""}`}
                 >
-                  <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-royal-dark via-royal to-royal-dark p-4">
-                    <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.18),transparent_60%)]" aria-hidden="true" />
+                  <div className="relative flex h-48 items-center justify-center overflow-hidden bg-royal-dark p-4">
+                    <div className="absolute inset-0 hidden" aria-hidden="true" />
                     <div className="relative w-24">
                       <Image
                         src={product.coverImage || "/images/EPMBook.jpg"}
@@ -600,8 +600,8 @@ export function BookStorePage() {
               className="group h-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-royal"
             >
               <Card className="flex h-full flex-col overflow-hidden rounded-2xl border-border shadow-sm transition-all duration-300 group-hover:shadow-lg">
-                <div className="relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br from-royal-dark via-royal to-royal-dark p-4">
-                  <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.18),transparent_60%)]" aria-hidden="true" />
+                <div className="relative flex h-48 items-center justify-center overflow-hidden bg-royal-dark p-4">
+                  <div className="absolute inset-0 hidden" aria-hidden="true" />
                   <div className="relative w-24">
                     <Image
                       src="/images/EPMBook.jpg"

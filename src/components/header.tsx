@@ -123,7 +123,7 @@ export function Header() {
               >
                 {item.label}
                 {isActive && (
-                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-gradient-to-r from-gold to-royal rounded-full" />
+                  <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-5 h-0.5 bg-[#EF5318] rounded-full" />
                 )}
               </Link>
             );
@@ -137,7 +137,7 @@ export function Header() {
           <Button
             asChild
             size="sm"
-          className="hidden md:inline-flex bg-royal text-white font-semibold hover:bg-royal-light shadow-sm"
+          className="hidden md:inline-flex bg-gold text-white font-semibold hover:bg-gold-dark shadow-sm"
         >
             <Link href="/support">
               <Heart className="mr-1.5 h-4 w-4" />
@@ -200,7 +200,7 @@ export function Header() {
                   <Button
                     asChild
                     onClick={() => setMobileOpen(false)}
-                    className="w-full bg-gold text-royal-dark font-semibold hover:bg-gold-dark"
+                    className="w-full bg-gold text-white font-semibold hover:bg-gold-dark"
                   >
                     <Link href="/bookstore">
                       <Library className="mr-1.5 h-4 w-4" />

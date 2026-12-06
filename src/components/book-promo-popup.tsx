@@ -116,8 +116,8 @@ export function BookPromoPopup() {
             </button>
 
             <div className="flex flex-col sm:flex-row">
-              <div className="relative flex items-center justify-center bg-gradient-to-br from-royal-dark via-royal to-royal-dark p-6 sm:w-44 sm:shrink-0">
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(212,175,55,0.22),transparent_60%)]" aria-hidden="true" />
+              <div className="relative flex items-center justify-center bg-royal-dark p-6 sm:w-44 sm:shrink-0">
+                <div className="absolute inset-0 hidden" aria-hidden="true" />
                 <div className="relative w-24 sm:w-28">
                   <Image
                     src={promo.imageUrl}

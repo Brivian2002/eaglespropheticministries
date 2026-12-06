@@ -3,6 +3,7 @@ import { getAdminRole, requireAdminApi } from "@/lib/admin-api";
 import { getAdminOverviewStats, listPurchaseRecords, listAdminEvents, listAdminAnnouncements } from "@/lib/admin-db";
 import { getActiveCatalogProducts } from "@/lib/product-config";
 import { fetchBloggerPosts } from "@/lib/blogger-feed";
+import { getSafeDatabaseFailure } from "@/lib/safe-database-error";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -46,8 +47,12 @@ export async function GET() {
 
   const [productsResult, statsResult, eventsResult, announcementsResult, purchasesResult, bloggerResult] = results;
   if (statsResult.status !== "fulfilled") {
+    const failure = getSafeDatabaseFailure(
+      statsResult.reason,
+      "Dashboard totals could not be loaded.",
+    );
     return NextResponse.json(
-      { error: "Dashboard totals could not be loaded. Check the database connection and retry." },
+      failure,
       { status: 503, headers: noStoreHeaders() },
     );
   }

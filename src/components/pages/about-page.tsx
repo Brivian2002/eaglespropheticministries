@@ -45,7 +45,7 @@ export function AboutPage() {
     <div className="flex flex-col">
       {/* ──────── HERO ──────── */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-royal-dark via-royal to-royal-dark" />
+        <div className="absolute inset-0 bg-royal-dark" />
         <div className="absolute inset-0 opacity-15">
           <Image src="/images/Ministeybanner.jpg" alt="" fill className="object-cover" />
         </div>
@@ -79,26 +79,28 @@ export function AboutPage() {
             <motion.div variants={fadeInUp} custom={0}>
               <Card className="overflow-hidden border-gold/10 shadow-xl">
                 <div className="flex flex-col md:flex-row">
-                  {/* Left: Animated Flag with Round Logo */}
-                  <div className="relative w-full md:w-2/5 min-h-[320px] md:min-h-[420px] flex items-center justify-center overflow-hidden">
-                    {/* Ghana Flag as background */}
-                    <GhanaFlag className="absolute inset-0" />
-                    {/* Dark overlay for readability */}
-                    <div className="absolute inset-0 bg-black/20" />
-                    {/* Round Logo in front of flag */}
+                  {/* Prominent rectangular ministry logo panel */}
+                  <div className="relative w-full md:w-2/5 min-h-[320px] md:min-h-[420px] flex items-center justify-center overflow-hidden bg-[#123b32] p-6 md:p-8">
+                    <div aria-hidden="true" className="absolute inset-0 opacity-25">
+                      <GhanaFlag className="h-full w-full" />
+                    </div>
+                    <div aria-hidden="true" className="absolute inset-0 bg-[#123b32]/50" />
+                    <div aria-hidden="true" className="absolute inset-4 rounded-[24px] border border-white/20" />
+                    <div aria-hidden="true" className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-[#f97316]/20 blur-2xl" />
                     <motion.div
                       initial={{ scale: 0, rotate: -180 }}
                       whileInView={{ scale: 1, rotate: 0 }}
                       viewport={{ once: true }}
                       transition={{ type: "spring", stiffness: 200, damping: 15, delay: 0.3 }}
-                      className="relative z-10"
+                      className="relative z-10 h-full min-h-[272px] w-full max-w-[390px]"
                     >
-                      <div className="w-28 h-28 md:w-36 md:h-36 rounded-full overflow-hidden border-4 border-white shadow-2xl ring-4 ring-gold/40">
+                      <div className="relative h-full min-h-[272px] w-full overflow-hidden rounded-[20px] border border-white/50 bg-white p-3 shadow-2xl ring-1 ring-black/10 md:min-h-[356px]">
                         <Image
                           src="/images/Ministrylogo.jpg"
-                          alt="EPM Logo"
+                          alt="Eagles Prophetic Ministries logo"
                           fill
-                          className="object-cover"
+                          sizes="(max-width: 768px) 90vw, 40vw"
+                          className="object-contain p-3"
                         />
                       </div>
                     </motion.div>
@@ -133,7 +135,7 @@ export function AboutPage() {
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div className="absolute -left-32 top-12 h-72 w-72 rounded-full bg-[#701a35]/[0.035] blur-3xl" />
           <div className="absolute -right-28 bottom-0 h-80 w-80 rounded-full bg-[#2f855a]/[0.07] blur-3xl" />
-          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2f855a]/40 to-transparent" />
+          <div className="absolute inset-x-0 top-0 h-px bg-[#2f855a]/40" />
         </div>
         <div className="container relative mx-auto px-4 md:px-8">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={stagger} className="mx-auto max-w-6xl">
@@ -145,7 +147,7 @@ export function AboutPage() {
               <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
                 Equipping God&apos;s servants and preparing the Church to live ready for the return of Jesus Christ.
               </p>
-              <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-[#2f855a] to-[#701a35]" />
+              <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-[#2f855a]" />
             </motion.div>
 
             <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
@@ -195,29 +197,32 @@ export function AboutPage() {
       </section>
 
       {/* ──────── CORE VALUES ──────── */}
-      <section className="py-20 md:py-28">
+      <section className="relative overflow-hidden bg-[#fffaf5] py-20 md:py-28">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={stagger} className="max-w-5xl mx-auto">
-            <motion.div variants={fadeInUp} custom={0} className="text-center mb-16">
-              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">What We Stand For</span>
-              <h2 className="text-3xl md:text-4xl font-bold font-[var(--font-playfair)] text-royal mt-3 mb-4">Core Values</h2>
-              <div className="section-divider w-24 mx-auto" />
+            <motion.div variants={fadeInUp} custom={0} className="mx-auto mb-12 max-w-2xl text-center md:mb-14">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#f97316]/25 bg-[#f97316]/[0.08] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-[#b94d0b]">What We Stand For</span>
+              <h2 className="mt-5 font-[var(--font-playfair)] text-3xl font-bold tracking-tight text-[#123b32] md:text-5xl">Core Values</h2>
+              <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-[#f97316]" />
             </motion.div>
 
-            <motion.div variants={fadeInUp} custom={1} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <motion.div variants={fadeInUp} custom={1} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
               {[
                 { icon: Cross, title: "Christ-Centered", desc: "Jesus Christ at the center of all we do." },
                 { icon: ShieldCheck, title: "Truth & Integrity", desc: "Committed to biblical truth without compromise." },
                 { icon: Heart, title: "Love & Service", desc: "Serving God and His people with genuine love." },
                 { icon: Users, title: "Community", desc: "Building a united Body of Christ for the endtimes." },
               ].map(({ icon: Icon, title, desc }) => (
-                <Card key={title} className="border-gold/10 hover:border-gold/30 transition-colors group">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-12 h-12 mx-auto rounded-full bg-royal/5 flex items-center justify-center mb-4 group-hover:bg-royal/10 transition-colors">
-                      <Icon className="h-5 w-5 text-royal" />
+                <Card key={title} className="group h-full overflow-hidden rounded-[24px] border border-[#123b32]/10 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#f97316]/40 hover:shadow-xl hover:shadow-[#123b32]/[0.08]">
+                  <CardContent className="relative flex h-full min-h-[220px] flex-col p-6 md:p-7">
+                    <div className="mb-6 flex items-center justify-between">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#123b32] text-white shadow-md shadow-[#123b32]/15 transition-colors group-hover:bg-[#701a35]">
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span className="h-8 w-1 rounded-full bg-[#f97316]" />
                     </div>
-                    <h3 className="text-sm font-semibold text-foreground mb-2 font-[var(--font-playfair)]">{title}</h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+                    <h3 className="font-[var(--font-playfair)] text-lg font-semibold leading-snug text-[#123b32]">{title}</h3>
+                    <p className="mt-3 text-sm leading-6 text-muted-foreground">{desc}</p>
                   </CardContent>
                 </Card>
               ))}

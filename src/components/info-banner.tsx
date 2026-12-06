@@ -215,13 +215,13 @@ export function InfoBanner() {
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
             className="relative w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden"
             style={{
-              background: "linear-gradient(145deg, #1a0a0a 0%, #2a1515 50%, #1a0a0a 100%)",
+              background: "#1a0a0a",
               border: "1px solid rgba(212, 175, 55, 0.3)",
             }}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Gold accent bar at top */}
-            <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, transparent 0%, #D4AF37 30%, #F59E0B 50%, #D4AF37 70%, transparent 100%)" }} />
+            <div className="h-1 w-full" style={{ background: "#F59E0B" }} />
 
             {/* Close button */}
             <button
@@ -237,7 +237,7 @@ export function InfoBanner() {
               <div className="flex items-start gap-3 mb-4">
                 <div
                   className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center"
-                  style={{ background: "linear-gradient(135deg, rgba(212,175,55,0.2), rgba(139,0,0,0.2))", border: "1px solid rgba(212,175,55,0.3)" }}
+                  style={{ background: "rgba(212,175,55,0.2)", border: "1px solid rgba(212,175,55,0.3)" }}
                 >
                   <Megaphone className="h-5 w-5 text-amber-400" />
                 </div>
@@ -279,7 +279,7 @@ export function InfoBanner() {
               )}
 
               {/* Divider */}
-              <div className="h-px w-full mb-4" style={{ background: "linear-gradient(90deg, transparent, rgba(212,175,55,0.3), transparent)" }} />
+              <div className="h-px w-full mb-4" style={{ background: "rgba(212,175,55,0.3)" }} />
 
               {/* Action buttons */}
               <div className="flex gap-3 justify-end">
@@ -308,7 +308,7 @@ export function InfoBanner() {
                   onClick={dismiss}
                   className="rounded-lg text-sm font-medium"
                   style={{
-                    background: "linear-gradient(135deg, #8B0000, #B91C1C)",
+                    background: "#8B0000",
                     color: "white",
                   }}
                 >

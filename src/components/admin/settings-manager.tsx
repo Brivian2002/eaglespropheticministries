@@ -78,32 +78,33 @@ export function SettingsManager() {
     if (!promo || !homepage) return;
     setSaving(true);
     setError("");
-    const payload = {
-      ...promo,
-      startAt: promo.startAt ? new Date(promo.startAt).toISOString() : null,
-      endAt: promo.endAt ? new Date(promo.endAt).toISOString() : null,
-    };
-    const [promoResult, themeResult, homeResult] = await Promise.all([
-      adminFetch("/api/admin/settings", {
+    try {
+      const payload = {
+        ...promo,
+        startAt: promo.startAt ? new Date(promo.startAt).toISOString() : null,
+        endAt: promo.endAt ? new Date(promo.endAt).toISOString() : null,
+      };
+      const result = await adminFetch<{ success: boolean }>("/api/admin/settings", {
         method: "PUT",
-        body: JSON.stringify({ key: "bookPromo", value: payload }),
-      }),
-      adminFetch("/api/admin/settings", {
-        method: "PUT",
-        body: JSON.stringify({ key: "siteTheme", value: siteTheme }),
-      }),
-      adminFetch("/api/admin/settings", {
-        method: "PUT",
-        body: JSON.stringify({ key: "homepage", value: homepage }),
-      }),
-    ]);
-    if (promoResult.ok && homeResult.ok && themeResult.ok) {
-      setSaved(true);
-      window.setTimeout(() => setSaved(false), 2500);
-    } else {
-      setError(!promoResult.ok ? promoResult.error : !themeResult.ok ? themeResult.error : !homeResult.ok ? homeResult.error : "Settings could not be saved.");
+        body: JSON.stringify({
+          settings: [
+            { key: "bookPromo", value: payload },
+            { key: "siteTheme", value: siteTheme },
+            { key: "homepage", value: homepage },
+          ],
+        }),
+      });
+      if (result.ok) {
+        setSaved(true);
+        window.setTimeout(() => setSaved(false), 2500);
+      } else {
+        setError(result.error);
+      }
+    } catch {
+      setError("Settings could not be saved. Check your connection and try again.");
+    } finally {
+      setSaving(false);
     }
-    setSaving(false);
   };
 
   if (loading) {
@@ -207,7 +208,7 @@ export function SettingsManager() {
 
       <Card className="rounded-xl border-border">
         <CardContent className="space-y-4 p-4">
-          <div><h2 className="text-sm font-semibold text-foreground">Site color palette</h2><p className="mt-1 text-xs text-muted-foreground">The default is white with wine primary and green accents. Choose a preset or set custom colors; changes apply across the public site.</p></div>
+          <div><h2 className="text-sm font-semibold text-foreground">Site color palette</h2><p className="mt-1 text-xs text-muted-foreground">The default combines warm white, wine red, bright orange accents, and deep green in the footer. Choose a preset or set custom colors; changes apply across the public site.</p></div>
           <div className="flex flex-wrap gap-2">{(Object.keys(SITE_THEME_PRESETS) as Array<keyof typeof SITE_THEME_PRESETS>).map((key) => <Button key={key} type="button" variant={siteTheme.preset === key ? "default" : "outline"} size="sm" onClick={() => setSiteTheme(SITE_THEME_PRESETS[key])}>{key === "light-green" ? "Light green" : key[0].toUpperCase() + key.slice(1)}</Button>)}<Button type="button" variant="outline" size="sm" onClick={() => setSiteTheme(DEFAULT_SITE_THEME)}><RotateCcw className="mr-2 h-4 w-4" />Reset</Button></div>
           <div className="grid gap-3 sm:grid-cols-3"><label className="text-xs font-medium">Background<input type="color" value={siteTheme.background} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", background: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label><label className="text-xs font-medium">Accent<input type="color" value={siteTheme.accent} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", accent: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label><label className="text-xs font-medium">Primary<input type="color" value={siteTheme.primary} onChange={(e) => setSiteTheme({ ...siteTheme, preset: "custom", primary: e.target.value })} className="mt-1 block h-9 w-full cursor-pointer rounded border" /></label></div>
         </CardContent>

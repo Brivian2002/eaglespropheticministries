@@ -453,7 +453,7 @@ export function EventsPage() {
       {/*  HERO SECTION                                                      */}
       {/* ================================================================= */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-royal-dark via-royal to-royal-dark" />
+        <div className="absolute inset-0 bg-royal-dark" />
         <div className="absolute inset-0 opacity-15">
           <Image
             src="/images/Ministeybanner.jpg"

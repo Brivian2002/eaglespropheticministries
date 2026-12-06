@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getSafeDatabaseErrorSummary } from "./safe-database-error";
+import { getSafeDatabaseErrorSummary, getSafeDatabaseFailure } from "./safe-database-error";
 
 describe("getSafeDatabaseErrorSummary", () => {
   it("classifies database permission errors without returning the raw message", () => {
@@ -19,5 +19,19 @@ describe("getSafeDatabaseErrorSummary", () => {
       databaseCode: "unavailable",
       failureClass: "database-url-missing-or-invalid",
     });
+  });
+});
+
+describe("getSafeDatabaseFailure", () => {
+  it("returns actionable fixed-label guidance without including raw credentials", () => {
+    const failure = getSafeDatabaseFailure(
+      Object.assign(new Error("password authentication failed for postgres://u:top-secret@db.private/app"), { code: "28P01" }),
+      "Settings could not be saved.",
+    );
+    expect(failure.error).toContain("Settings could not be saved.");
+    expect(failure.error).toContain("DATABASE_URL");
+    expect(failure.diagnostic).toEqual({ databaseCode: "28P01", failureClass: "authentication-failed" });
+    expect(JSON.stringify(failure)).not.toContain("top-secret");
+    expect(JSON.stringify(failure)).not.toContain("db.private");
   });
 });

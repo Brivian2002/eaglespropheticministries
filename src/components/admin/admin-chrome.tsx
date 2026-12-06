@@ -64,17 +64,17 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <div className="admin-shell min-h-screen bg-[#101713] text-[#F7F8F4]">
+    <div className="admin-shell min-h-screen bg-[#faf8f5] text-[#292523]">
       <div className="mx-auto flex min-h-screen max-w-[1680px]">
         <aside
           className={cn(
-            "admin-sidebar fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-white/[0.07] bg-[#121a16] px-4 py-5 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+            "admin-sidebar fixed inset-y-0 left-0 z-50 flex w-[260px] flex-col border-r border-white/10 bg-[#123b32] px-4 py-5 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
             menuOpen ? "translate-x-0" : "-translate-x-full",
           )}
           aria-label="Admin sections"
         >
           <Link href="/admin" className="mb-8 flex items-center gap-3 rounded-xl px-2 py-1.5" onClick={() => setMenuOpen(false)}>
-            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-[#E9C85B]/50">
+            <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-full ring-1 ring-white/20">
               <Image src="/images/Ministrylogo.jpg" alt="Eagles Prophetic Ministries" fill sizes="40px" className="object-cover" />
             </span>
             <span className="min-w-0">
@@ -97,9 +97,9 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
                       return (
                         <Link key={item.href} href={item.href} onClick={() => setMenuOpen(false)} aria-current={active ? "page" : undefined}
                           className={cn("group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition-colors",
-                            active ? "bg-[#24352b] text-[#F3D982] shadow-[inset_2px_0_0_#E9C85B]" : "text-white/60 hover:bg-white/[0.045] hover:text-white")}
+                            active ? "bg-[#24352b] text-[#ff875d] shadow-[inset_2px_0_0_#E9C85B]" : "text-white/60 hover:bg-white/[0.045] hover:text-white")}
                         >
-                          <Icon className={cn("h-[17px] w-[17px] shrink-0", active ? "text-[#E9C85B]" : "text-white/45 group-hover:text-white/80")} />
+                          <Icon className={cn("h-[17px] w-[17px] shrink-0", active ? "text-[#ff875d]" : "text-white/45 group-hover:text-white/80")} />
                           {item.label}
                         </Link>
                       );
@@ -114,7 +114,7 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
             <p className="text-xs font-medium text-white/85">EPM Admin</p>
             <p className="mt-1 text-[11px] leading-relaxed text-white/45">{role === "editor" ? "Editor access" : "Your ministry content, in one place."}</p>
             <div className="mt-3 flex items-center justify-between border-t border-white/[0.08] pt-2.5">
-              <Link href="/" target="_blank" className="text-[11px] text-[#E9C85B] hover:text-[#F3D982]">View public site</Link>
+              <Link href="/" target="_blank" className="text-[11px] text-[#ff875d] hover:text-[#ff875d]">View public site</Link>
               <span className="h-1.5 w-1.5 rounded-full bg-[#86C99A]" aria-label="Workspace ready" />
             </div>
           </div>
@@ -123,24 +123,24 @@ export function AdminChrome({ children }: { children: React.ReactNode }) {
         {menuOpen && <button className="fixed inset-0 z-40 bg-black/60 lg:hidden" onClick={() => setMenuOpen(false)} aria-label="Close navigation" />}
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="admin-topbar sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/[0.07] bg-[#101713]/90 px-4 backdrop-blur-xl sm:px-7">
+          <header className="admin-topbar sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#e9e2dc] bg-[#fffdfb]/95 px-4 backdrop-blur-xl sm:px-7">
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="text-white/70 hover:bg-white/10 hover:text-white lg:hidden" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
+              <Button variant="ghost" size="icon" className="text-[#544c48] hover:bg-[#f2ece7] hover:text-[#701a35] lg:hidden" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
                 {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
               </Button>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.18em] text-white/35">Eagles Prophetic Ministries</p>
-                <p className="mt-0.5 text-sm font-medium text-white/90">{pathname === "/admin" ? "Workspace overview" : "Content workspace"}</p>
+                <p className="text-[10px] uppercase tracking-[0.18em] text-[#8b817b]">Eagles Prophetic Ministries</p>
+                <p className="mt-0.5 text-sm font-medium text-[#701a35]">{pathname === "/admin" ? "Workspace overview" : "Content workspace"}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 sm:gap-3">
-              <ThemeToggle className="!border-white/10 !bg-white/[0.04] !text-white/70 hover:!bg-white/10" />
-              <Button variant="ghost" size="sm" onClick={() => void signOut()} disabled={signingOut} className="text-white/70 hover:bg-white/10 hover:text-white">
+              <ThemeToggle className="!border-[#e8dfd8] !bg-white !text-[#514944] hover:!bg-[#f6f0eb]" />
+              <Button variant="ghost" size="sm" onClick={() => void signOut()} disabled={signingOut} className="text-[#514944] hover:bg-[#f2ece7] hover:text-[#701a35]">
                 <LogOut className="mr-1.5 h-4 w-4" /><span className="hidden sm:inline">{signingOut ? "Signing out…" : "Sign out"}</span>
               </Button>
             </div>
           </header>
-          <main className="min-w-0 flex-1 px-4 py-6 sm:px-7 sm:py-8 lg:px-9">
+          <main className="min-w-0 flex-1 px-4 py-5 sm:px-7 sm:py-8 lg:px-9">
             <div className="mx-auto w-full max-w-[1360px]">{children}</div>
           </main>
         </div>

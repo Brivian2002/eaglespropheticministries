@@ -121,9 +121,9 @@ function TelecelLogo({ size = 44 }: { size?: number }) {
 function GoldOrnament() {
   return (
     <div className="flex items-center justify-center gap-3 my-2">
-      <span className="block w-12 h-[1px] bg-gradient-to-r from-transparent to-gold" />
+      <span className="block w-12 h-[1px] bg-[#EF5318]" />
       <HandCoins className="h-4 w-4 text-gold" />
-      <span className="block w-12 h-[1px] bg-gradient-to-l from-transparent to-gold" />
+      <span className="block w-12 h-[1px] bg-[#EF5318]" />
     </div>
   );
 }
@@ -167,7 +167,7 @@ export function SupportPage() {
           email: donationEmail,
           amount: amount * 100, // convert to pesewas
           fullName: donationName,
-          type: "donation",
+          type: donationType,
         }),
       });
       const data = await res.json();
@@ -195,7 +195,7 @@ export function SupportPage() {
     <div className="flex flex-col">
       {/* ──────── HERO ──────── */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-royal-dark via-royal to-royal-dark" />
+        <div className="absolute inset-0 bg-royal-dark" />
         <div className="absolute inset-0 opacity-15">
           <Image
             src="/images/Ministeybanner.jpg"
@@ -244,153 +244,6 @@ export function SupportPage() {
       </section>
 
       {/* ══════════════════════════════════════════
-          OFFERINGS & TITHES — MOVED TO TOP
-          ══════════════════════════════════════════ */}
-      <section className="py-20 md:py-28 bg-royal relative overflow-hidden">
-        {/* subtle radial glow */}
-        <div className="absolute inset-0 pointer-events-none">
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-3xl" />
-        </div>
-
-        <div className="container mx-auto px-4 md:px-8 relative z-10">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={stagger}
-            className="max-w-5xl mx-auto"
-          >
-            {/* ── Section heading with decorative Heart illustration ── */}
-            <motion.div
-              variants={fadeInUp}
-              custom={0}
-              className="text-center mb-14"
-            >
-              {/* Decorative golden Heart focal point */}
-              <div className="flex justify-center mb-6">
-                <div className="relative">
-                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-gradient-to-br from-gold via-[#D4AF37] to-[#B8960C] flex items-center justify-center shadow-[0_0_40px_rgba(212,175,55,0.3)]">
-                    <Heart className="h-10 w-10 md:h-12 md:w-12 text-white drop-shadow" />
-                  </div>
-                  {/* decorative ring */}
-                  <div className="absolute inset-[-6px] rounded-full border-2 border-dashed border-gold/30 animate-[spin_20s_linear_infinite]" />
-                </div>
-              </div>
-
-              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">
-                Give unto the Lord
-              </span>
-              <h2 className="text-3xl md:text-4xl font-bold font-[var(--font-playfair)] text-white mt-3 mb-2">
-                Offerings &amp; Tithes
-              </h2>
-              <GoldOrnament />
-              <p className="text-primary-foreground/60 max-w-lg mx-auto mt-4">
-                Your generous support enables the ministry to reach more souls,
-                care for the needy, and fulfill its divine mandate.
-              </p>
-            </motion.div>
-
-            {/* ── Payment method cards ── */}
-            <motion.div
-              variants={fadeInUp}
-              custom={1}
-              className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"
-            >
-              {/* MTN Mobile Money */}
-              <Card className="bg-royal-dark/60 backdrop-blur border-gold/20 hover:border-[#FFC300]/50 hover:shadow-[0_0_30px_rgba(255,195,0,0.08)] transition-all duration-500 overflow-hidden group">
-                {/* Brand top bar */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#FFC300] via-[#FFD54F] to-[#FFC300]" />
-                <div className="p-5 pb-0 flex items-center gap-3">
-                  <MTNLogo />
-                  <div>
-                    <h3 className="text-white font-bold font-[var(--font-playfair)] text-lg">
-                      <span className="text-[#FFC300]">MTN</span> Mobile Money
-                    </h3>
-                    <p className="text-primary-foreground/50 text-xs mt-0.5">
-                      MoMo Transfer
-                    </p>
-                  </div>
-                  <Badge className="ml-auto bg-[#FFC300]/10 text-[#FFC300] border-[#FFC300]/30">
-                    MoMo
-                  </Badge>
-                </div>
-                <Separator className="bg-gold/10 my-4" />
-                <CardContent className="px-5 pb-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-primary-foreground/50 text-xs mb-1">
-                        Phone Number
-                      </p>
-                      <p className="text-white font-mono text-xl tracking-wider font-semibold">
-                        0257870755
-                      </p>
-                    </div>
-                    <CopyButton text="0257870755" />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-primary-foreground/50 text-xs mb-1">
-                        Account Name
-                      </p>
-                      <p className="text-gold font-semibold text-sm">
-                        JOSHUA DAWU TETTEH
-                      </p>
-                    </div>
-                    <CopyButton text="JOSHUA DAWU TETTEH" />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Telecel Cash */}
-              <Card className="bg-royal-dark/60 backdrop-blur border-gold/20 hover:border-[#0066CC]/50 hover:shadow-[0_0_30px_rgba(0,102,204,0.08)] transition-all duration-500 overflow-hidden group">
-                {/* Brand top bar */}
-                <div className="h-1.5 w-full bg-gradient-to-r from-[#0066CC] via-[#3399FF] to-[#0066CC]" />
-                <div className="p-5 pb-0 flex items-center gap-3">
-                  <TelecelLogo />
-                  <div>
-                    <h3 className="text-white font-bold font-[var(--font-playfair)] text-lg">
-                      <span className="text-[#0066CC]">Telecel</span> Cash
-                    </h3>
-                    <p className="text-primary-foreground/50 text-xs mt-0.5">
-                      Mobile Money Transfer
-                    </p>
-                  </div>
-                  <Badge className="ml-auto bg-[#0066CC]/10 text-[#0066CC] border-[#0066CC]/30">
-                    Cash
-                  </Badge>
-                </div>
-                <Separator className="bg-gold/10 my-4" />
-                <CardContent className="px-5 pb-5 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-primary-foreground/50 text-xs mb-1">
-                        Phone Number
-                      </p>
-                      <p className="text-white font-mono text-xl tracking-wider font-semibold">
-                        050505331
-                      </p>
-                    </div>
-                    <CopyButton text="050505331" />
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-primary-foreground/50 text-xs mb-1">
-                        Account Name
-                      </p>
-                      <p className="text-gold font-semibold text-sm">
-                        Bright Dumashie
-                      </p>
-                    </div>
-                    <CopyButton text="Bright Dumashie" />
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ══════════════════════════════════════════
           ONLINE GIVING — PAYSTACK DONATION
           ══════════════════════════════════════════ */}
       <section className="py-20 md:py-28">
@@ -400,7 +253,7 @@ export function SupportPage() {
             whileInView="visible"
             viewport={{ once: true, margin: "-100px" }}
             variants={stagger}
-            className="max-w-2xl mx-auto"
+            className="max-w-6xl mx-auto"
           >
             <motion.div
               variants={fadeInUp}
@@ -423,8 +276,8 @@ export function SupportPage() {
             </motion.div>
 
             <motion.div variants={fadeInUp} custom={1}>
-              <Card className="border-gold/10 shadow-xl overflow-hidden">
-                <div className="bg-gradient-to-r from-royal to-royal-dark p-5 flex items-center gap-3">
+              <Card className="border-0 shadow-xl overflow-hidden rounded-2xl">
+                <div className="bg-[#123d32] p-5 flex items-center gap-3">
                   <div className="w-10 h-10 rounded-full bg-gold/20 flex items-center justify-center">
                     <Heart className="h-5 w-5 text-gold" />
                   </div>
@@ -437,11 +290,12 @@ export function SupportPage() {
                   {/* Donation Type Selector */}
                   <div className="space-y-2">
                     <Label className="text-foreground text-sm font-medium">Donation Type</Label>
-                    <div className="grid grid-cols-3 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {DONATION_TYPES.map((dt) => (
                         <button
                           key={dt.value}
                           type="button"
+                          aria-pressed={donationType === dt.value}
                           onClick={() => setDonationType(dt.value)}
                           className={`rounded-lg border p-3 text-center transition-all duration-200 cursor-pointer ${
                             donationType === dt.value
@@ -477,6 +331,8 @@ export function SupportPage() {
                     </div>
                     <Input
                       type="number"
+                      id="donation-amount"
+                      aria-label="Donation amount in Ghana cedis"
                       placeholder="Or enter custom amount..."
                       value={donationAmount}
                       onChange={(e) => setDonationAmount(e.target.value)}
@@ -519,7 +375,7 @@ export function SupportPage() {
                   <Button
                     onClick={handleDonation}
                     disabled={donating || !donationAmount || !donationEmail}
-                    className="w-full h-12 text-base font-semibold bg-royal hover:bg-royal-dark text-white transition-all duration-300"
+                    className="w-full h-12 text-base font-semibold bg-[#ed7a35] hover:bg-[#d96124] text-white transition-all duration-300"
                   >
                     {donating ? (
                       <>
@@ -544,54 +400,8 @@ export function SupportPage() {
         </div>
       </section>
 
-      {/* ──────── SCRIPTURAL BASIS (BELOW offering) ──────── */}
-      <section className="py-16 md:py-20">
-        <div className="container mx-auto px-4 md:px-8">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-            variants={stagger}
-            className="max-w-4xl mx-auto text-center"
-          >
-            <motion.div variants={fadeInUp} custom={0}>
-              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">
-                The Word of God
-              </span>
-            </motion.div>
-            <motion.div variants={fadeInUp} custom={1} className="mt-6">
-              <blockquote className="relative bg-card rounded-2xl border border-gold/10 shadow-lg px-8 py-10 md:px-16 md:py-14">
-                {/* Gold decorative top line */}
-                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-gradient-to-r from-transparent via-gold to-transparent" />
-                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-gradient-to-r from-transparent via-gold to-transparent" />
-
-                <span className="text-gold text-6xl font-serif leading-none absolute -top-2 left-8 opacity-25 select-none">
-                  &ldquo;
-                </span>
-                <p className="text-lg md:text-xl font-[var(--font-playfair)] text-foreground leading-relaxed italic">
-                  &ldquo;Give, and it will be given to you. A good measure, pressed
-                  down, shaken together and running over, will be poured into your
-                  lap. For with the measure you use, it will be measured to
-                  you.&rdquo;
-                </p>
-                <div className="mt-5 flex items-center justify-center gap-3">
-                  <span className="w-8 h-[1px] bg-gold/40" />
-                  <p className="text-gold text-sm font-semibold tracking-wide">
-                    Luke 6:38 (NIV)
-                  </p>
-                  <span className="w-8 h-[1px] bg-gold/40" />
-                </div>
-                <span className="text-gold text-6xl font-serif leading-none absolute -bottom-8 right-8 opacity-25 select-none">
-                  &rdquo;
-                </span>
-              </blockquote>
-            </motion.div>
-          </motion.div>
-        </div>
-      </section>
-
       {/* ──────── INTERNATIONAL TRANSFER ──────── */}
-      <section className="py-20 md:py-28 bg-gradient-to-b from-background to-royal/[0.03]">
+      <section className="py-20 md:py-28 bg-background">
         <div className="container mx-auto px-4 md:px-8">
           <motion.div
             initial="hidden"
@@ -706,6 +516,198 @@ export function SupportPage() {
                   </div>
                 </CardContent>
               </Card>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════════
+          OFFERINGS & TITHES — MOVED TO TOP
+          ══════════════════════════════════════════ */}
+      <section className="py-20 md:py-28 bg-[#123d32] relative overflow-hidden">
+        {/* subtle radial glow */}
+        <div className="absolute inset-0 pointer-events-none">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[600px] h-[600px] bg-gold/5 rounded-full blur-3xl" />
+        </div>
+
+        <div className="container mx-auto px-4 md:px-8 relative z-10">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={stagger}
+            className="max-w-5xl mx-auto"
+          >
+            {/* ── Section heading with decorative Heart illustration ── */}
+            <motion.div
+              variants={fadeInUp}
+              custom={0}
+              className="text-center mb-14"
+            >
+              {/* Decorative golden Heart focal point */}
+              <div className="flex justify-center mb-6">
+                <div className="relative">
+                  <div className="w-24 h-24 md:w-28 md:h-28 rounded-full bg-[#EF5318] flex items-center justify-center shadow-[0_0_40px_rgba(212,175,55,0.3)]">
+                    <Heart className="h-10 w-10 md:h-12 md:w-12 text-white drop-shadow" />
+                  </div>
+                  {/* decorative ring */}
+                  <div className="absolute inset-[-6px] rounded-full border-2 border-dashed border-gold/30 animate-[spin_20s_linear_infinite]" />
+                </div>
+              </div>
+
+              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">
+                Give unto the Lord
+              </span>
+              <h2 className="text-3xl md:text-4xl font-bold font-[var(--font-playfair)] text-white mt-3 mb-2">
+                Offerings &amp; Tithes
+              </h2>
+              <GoldOrnament />
+              <p className="text-primary-foreground/60 max-w-lg mx-auto mt-4">
+                Your generous support enables the ministry to reach more souls, care for the needy, and fulfill its divine mandate.
+              </p>
+            </motion.div>
+
+            {/* ── Payment method cards ── */}
+            <motion.div
+              variants={fadeInUp}
+              custom={1}
+              className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"
+            >
+              {/* MTN Mobile Money */}
+              <Card className="bg-royal-dark/60 backdrop-blur border-gold/20 hover:border-[#FFC300]/50 hover:shadow-[0_0_30px_rgba(255,195,0,0.08)] transition-all duration-500 overflow-hidden group">
+                {/* Brand top bar */}
+                <div className="h-1.5 w-full bg-[#FFC300]" />
+                <div className="p-5 pb-0 flex items-center gap-3">
+                  <MTNLogo />
+                  <div>
+                    <h3 className="text-white font-bold font-[var(--font-playfair)] text-lg">
+                      <span className="text-[#FFC300]">MTN</span> Mobile Money
+                    </h3>
+                    <p className="text-primary-foreground/50 text-xs mt-0.5">
+                      MoMo Transfer
+                    </p>
+                  </div>
+                  <Badge className="ml-auto bg-[#FFC300]/10 text-[#FFC300] border-[#FFC300]/30">
+                    MoMo
+                  </Badge>
+                </div>
+                <Separator className="bg-gold/10 my-4" />
+                <CardContent className="px-5 pb-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-primary-foreground/50 text-xs mb-1">
+                        Phone Number
+                      </p>
+                      <p className="text-white font-mono text-xl tracking-wider font-semibold">
+                        0257870755
+                      </p>
+                    </div>
+                    <CopyButton text="0257870755" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-primary-foreground/50 text-xs mb-1">
+                        Account Name
+                      </p>
+                      <p className="text-gold font-semibold text-sm">
+                        JOSHUA DAWU TETTEH
+                      </p>
+                    </div>
+                    <CopyButton text="JOSHUA DAWU TETTEH" />
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Telecel Cash */}
+              <Card className="bg-royal-dark/60 backdrop-blur border-gold/20 hover:border-[#0066CC]/50 hover:shadow-[0_0_30px_rgba(0,102,204,0.08)] transition-all duration-500 overflow-hidden group">
+                {/* Brand top bar */}
+                <div className="h-1.5 w-full bg-[#2f855a]" />
+                <div className="p-5 pb-0 flex items-center gap-3">
+                  <TelecelLogo />
+                  <div>
+                    <h3 className="text-white font-bold font-[var(--font-playfair)] text-lg">
+                      <span className="text-[#0066CC]">Telecel</span> Cash
+                    </h3>
+                    <p className="text-primary-foreground/50 text-xs mt-0.5">
+                      Mobile Money Transfer
+                    </p>
+                  </div>
+                  <Badge className="ml-auto bg-[#0066CC]/10 text-[#0066CC] border-[#0066CC]/30">
+                    Cash
+                  </Badge>
+                </div>
+                <Separator className="bg-gold/10 my-4" />
+                <CardContent className="px-5 pb-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-primary-foreground/50 text-xs mb-1">
+                        Phone Number
+                      </p>
+                      <p className="text-white font-mono text-xl tracking-wider font-semibold">
+                        050505331
+                      </p>
+                    </div>
+                    <CopyButton text="050505331" />
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-primary-foreground/50 text-xs mb-1">
+                        Account Name
+                      </p>
+                      <p className="text-gold font-semibold text-sm">
+                        Bright Dumashie
+                      </p>
+                    </div>
+                    <CopyButton text="Bright Dumashie" />
+                  </div>
+                </CardContent>
+              </Card>
+            </motion.div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* ──────── SCRIPTURAL BASIS (BELOW offering) ──────── */}
+      <section className="py-16 md:py-20">
+        <div className="container mx-auto px-4 md:px-8">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-100px" }}
+            variants={stagger}
+            className="max-w-4xl mx-auto text-center"
+          >
+            <motion.div variants={fadeInUp} custom={0}>
+              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">
+                The Word of God
+              </span>
+            </motion.div>
+            <motion.div variants={fadeInUp} custom={1} className="mt-6">
+              <blockquote className="relative bg-card rounded-2xl border border-gold/10 shadow-lg px-8 py-10 md:px-16 md:py-14">
+                {/* Gold decorative top line */}
+                <div className="absolute top-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-[#EF5318]" />
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-16 h-0.5 bg-[#EF5318]" />
+
+                <span className="text-gold text-6xl font-serif leading-none absolute -top-2 left-8 opacity-25 select-none">
+                  &ldquo;
+                </span>
+                <p className="text-lg md:text-xl font-[var(--font-playfair)] text-foreground leading-relaxed italic">
+                  &ldquo;Give, and it will be given to you. A good measure, pressed
+                  down, shaken together and running over, will be poured into your
+                  lap. For with the measure you use, it will be measured to
+                  you.&rdquo;
+                </p>
+                <div className="mt-5 flex items-center justify-center gap-3">
+                  <span className="w-8 h-[1px] bg-gold/40" />
+                  <p className="text-gold text-sm font-semibold tracking-wide">
+                    Luke 6:38 (NIV)
+                  </p>
+                  <span className="w-8 h-[1px] bg-gold/40" />
+                </div>
+                <span className="text-gold text-6xl font-serif leading-none absolute -bottom-8 right-8 opacity-25 select-none">
+                  &rdquo;
+                </span>
+              </blockquote>
             </motion.div>
           </motion.div>
         </div>

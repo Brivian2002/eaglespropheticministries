@@ -717,7 +717,7 @@ export function MediaPage() {
                         />
                       )}
                       {/* Hover overlay */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/0 to-black/0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg" />
+                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-lg" />
                       <div className="absolute bottom-0 left-0 right-0 p-3 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-300">
                         <p className="text-white text-sm font-medium font-[var(--font-playfair)] drop-shadow-lg">
                           {img.caption}
@@ -790,7 +790,7 @@ export function MediaPage() {
             </div>
 
             {/* Caption at bottom */}
-            <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-12">
+            <div className="absolute bottom-0 left-0 right-0 bg-black/80 p-4 pt-12">
               <p className="text-white text-sm font-medium font-[var(--font-playfair)] text-center truncate">
                 {galleryImages[lightboxIndex].caption}
               </p>
@@ -848,7 +848,7 @@ export function MediaPage() {
     <div className="flex flex-col">
       {/* ---- Hero ---- */}
       <section className="relative py-20 md:py-28 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-royal-dark via-royal to-royal-dark" />
+        <div className="absolute inset-0 bg-royal-dark" />
         <div className="absolute inset-0 opacity-15">
           <Image src="/images/Members2.jpg" alt="" fill className="object-cover" />
         </div>
