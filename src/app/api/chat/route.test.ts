@@ -114,6 +114,48 @@ describe("POST /api/chat public-site retrieval", () => {
     expect(payload.messages.filter((message) => message.role === "system")).toHaveLength(1);
   });
 
+  it("answers site-identity questions from curated public pages with official citations", async () => {
+    const response = await POST(
+      request([{ role: "user", content: "What is EPM's mission and what are its core values?" }]) as NextRequest,
+    );
+
+    expect(response.status).toBe(200);
+    const options = groqFetch.mock.calls[0][1] as RequestInit;
+    const payload = JSON.parse(String(options.body)) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    const systemContent = payload.messages[0].content;
+
+    expect(systemContent).toContain("https://eaglespropheticministries.vercel.app/about");
+    expect(systemContent).toContain("spiritually prepared, biblically grounded, prophetically awakened Church");
+    expect(systemContent).toContain("Christ-Centered, Truth & Integrity, Love & Service, and Community");
+    expect(systemContent).not.toContain("0257870755");
+    expect(systemContent).not.toContain("PRIVATE_BLOGGER_ENTRY_ID");
+  });
+
+  it("does not guess current prices or event schedules or call database-backed public APIs", async () => {
+    const response = await POST(
+      request([{ role: "user", content: "What is the current book price, and are any events coming up?" }]) as NextRequest,
+    );
+
+    expect(response.status).toBe(200);
+    expect(groqFetch).toHaveBeenCalledTimes(1);
+    expect(groqFetch.mock.calls[0][0]).toBe("https://api.groq.com/openai/v1/chat/completions");
+
+    const options = groqFetch.mock.calls[0][1] as RequestInit;
+    const payload = JSON.parse(String(options.body)) as {
+      messages: Array<{ role: string; content: string }>;
+    };
+    const systemContent = payload.messages[0].content;
+
+    expect(systemContent).toContain("https://eaglespropheticministries.vercel.app/bookstore");
+    expect(systemContent).toContain("https://eaglespropheticministries.vercel.app/events");
+    expect(systemContent).toContain("do not quote fallback prices");
+    expect(systemContent).toContain("Do not invent a schedule");
+    expect(systemContent).not.toContain("GHS 160.00");
+    expect(systemContent).not.toContain("GHS 200.00");
+  });
+
   it("continues answering when the public feed fails, without inventing a source", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     mocks.fetchBloggerPosts.mockRejectedValue(new Error("mock Blogger outage"));

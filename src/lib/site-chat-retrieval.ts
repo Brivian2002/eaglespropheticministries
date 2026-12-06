@@ -51,6 +51,43 @@ function makeExcerpt(text: string, terms: string[], maxLength: number): string {
   return `${start > 0 ? "…" : ""}${excerpt}${start + maxLength < text.length ? "…" : ""}`;
 }
 
+export interface SiteKnowledgeDocument {
+  section: string;
+  title: string;
+  route: string;
+  keywords: string[];
+  content: string;
+  liveDataNote?: string;
+}
+
+/** Select only page facts that overlap the visitor's question. */
+export function findRelevantSiteKnowledge(
+  query: string,
+  documents: readonly SiteKnowledgeDocument[],
+  limit = 4,
+): SiteKnowledgeDocument[] {
+  const terms = [...new Set(tokenize(query))];
+  if (terms.length === 0) return [];
+
+  return documents
+    .map((document) => {
+      const titleTerms = new Set(tokenize(`${document.section} ${document.title}`));
+      const keywordTerms = new Set(tokenize(document.keywords.join(" ")));
+      const contentTerms = new Set(tokenize(document.content));
+      const titleMatches = terms.filter((term) => titleTerms.has(term)).length;
+      const keywordMatches = terms.filter((term) => keywordTerms.has(term)).length;
+      const contentMatches = terms.filter((term) => contentTerms.has(term)).length;
+      return {
+        document,
+        score: titleMatches * 6 + keywordMatches * 4 + contentMatches,
+      };
+    })
+    .filter((result) => result.score >= 4)
+    .sort((a, b) => b.score - a.score || a.document.route.localeCompare(b.document.route))
+    .slice(0, Math.max(1, Math.min(limit, 6)))
+    .map((result) => result.document);
+}
+
 export function findRelevantBloggerPosts(
   query: string,
   posts: BlogPost[],
