@@ -36,7 +36,7 @@ const SYSTEM_PROMPT = `You are a helpful, warm, respectful, Christ-centered assi
 ## CURRENT_PUBLIC_SITE_CONTENT
 Use only the excerpts and public post links appended to this system message. If no matching posts are listed, no EPM teaching source was found for this turn.`;
 
-const GROQ_MODEL = "llama-3.3-70b-versatile";
+const GROQ_MODEL = "openai/gpt-oss-120b";
 const MAX_HISTORY = 12;
 const BLOGGER_HOST = "eaglespropheticministries.blogspot.com";
 
@@ -152,8 +152,7 @@ export async function POST(request: NextRequest) {
         model: GROQ_MODEL,
         messages: apiMessages,
         temperature: 0.7,
-        max_tokens: 1500,
-        top_p: 0.9,
+        max_completion_tokens: 1500,
       }),
     });
 

@@ -88,8 +88,12 @@ describe("POST /api/chat public-site retrieval", () => {
 
     const options = groqFetch.mock.calls[0][1] as RequestInit;
     const payload = JSON.parse(String(options.body)) as {
+      model: string;
+      max_completion_tokens: number;
       messages: Array<{ role: string; content: string }>;
     };
+    expect(payload.model).toBe("openai/gpt-oss-120b");
+    expect(payload.max_completion_tokens).toBe(1500);
     const systemMessage = payload.messages[0];
 
     expect(systemMessage.role).toBe("system");
