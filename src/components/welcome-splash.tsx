@@ -90,8 +90,8 @@ export function WelcomeSplash() {
       transition={{ duration: 0.8, ease: "easeInOut" }}
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden"
     >
-      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #1a0a0a 0%, #5C0000 30%, #8B0000 50%, #5C0000 70%, #1a0a0a 100%)" }} />
-      <div className="absolute inset-0 animate-pulse" style={{ background: "radial-gradient(ellipse at center, rgba(212,175,55,0.15) 0%, transparent 70%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(135deg, #101713 0%, #26382d 32%, #641F36 54%, #17211b 78%, #101713 100%)" }} />
+      <div className="absolute inset-0 animate-pulse" style={{ background: "radial-gradient(ellipse at center, rgba(233,200,91,0.15) 0%, transparent 70%)" }} />
       <div className="absolute inset-0 hero-shimmer-overlay" />
 
       <div className="relative z-10 text-center px-6 max-w-2xl">
