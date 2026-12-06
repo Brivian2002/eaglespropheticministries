@@ -43,11 +43,13 @@ export async function GET() {
     return NextResponse.json({ bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE });
   }
   try {
-    const [bookPromo, homepage, siteTheme] = await Promise.all([
+    const settingsPromise = Promise.all([
       getSetting<PublicBookPromo>("bookPromo"),
       getSetting<Partial<typeof DEFAULT_HOMEPAGE>>("homepage"),
       getSetting<unknown>("siteTheme"),
     ]);
+    const timeout = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("settings-timeout")), 2_500));
+    const [bookPromo, homepage, siteTheme] = await Promise.race([settingsPromise, timeout]);
     return NextResponse.json(
       {
         bookPromo: bookPromo ? { ...DEFAULT_BOOK_PROMO, ...bookPromo } : DEFAULT_BOOK_PROMO,
@@ -59,7 +61,7 @@ export async function GET() {
   } catch {
     return NextResponse.json(
       { bookPromo: DEFAULT_BOOK_PROMO, homepage: DEFAULT_HOMEPAGE, siteTheme: DEFAULT_SITE_THEME },
-      { headers: { "Cache-Control": "no-store" } },
+      { status: 200, headers: { "Cache-Control": "public, max-age=30, stale-while-revalidate=60" } },
     );
   }
 }
