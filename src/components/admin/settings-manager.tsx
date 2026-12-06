@@ -96,7 +96,7 @@ export function SettingsManager() {
       setSaved(true);
       window.setTimeout(() => setSaved(false), 2500);
     } else {
-      setError(!promoResult.ok ? promoResult.error : !themeResult.ok ? themeResult.error : homeResult.error);
+      setError(!promoResult.ok ? promoResult.error : !themeResult.ok ? themeResult.error : !homeResult.ok ? homeResult.error : "Settings could not be saved.");
     }
     setSaving(false);
   };
