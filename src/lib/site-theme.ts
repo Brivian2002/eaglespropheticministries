@@ -1,12 +1,12 @@
 export type SiteTheme = { preset: "white" | "light-green" | "yellow" | "wine" | "custom"; background: string; foreground: string; accent: string; accentForeground: string; primary: string; primaryForeground: string };
 
-export const DEFAULT_SITE_THEME: SiteTheme = { preset: "white", background: "#ffffff", foreground: "#17211b", accent: "#2f855a", accentForeground: "#ffffff", primary: "#246b45", primaryForeground: "#ffffff" };
+export const DEFAULT_SITE_THEME: SiteTheme = { preset: "white", background: "#ffffff", foreground: "#35131d", accent: "#2f855a", accentForeground: "#ffffff", primary: "#701a35", primaryForeground: "#ffffff" };
 
 export const SITE_THEME_PRESETS: Record<Exclude<SiteTheme["preset"], "custom">, SiteTheme> = {
   white: DEFAULT_SITE_THEME,
   "light-green": { preset: "light-green", background: "#f0fdf4", foreground: "#123524", accent: "#16a34a", accentForeground: "#ffffff", primary: "#15803d", primaryForeground: "#ffffff" },
   yellow: { preset: "yellow", background: "#fffbeb", foreground: "#3b2f0b", accent: "#ca8a04", accentForeground: "#ffffff", primary: "#a16207", primaryForeground: "#ffffff" },
-  wine: { preset: "wine", background: "#fff7f7", foreground: "#35131d", accent: "#8b1e3f", accentForeground: "#ffffff", primary: "#701a35", primaryForeground: "#ffffff" },
+  wine: { preset: "wine", background: "#fff7f7", foreground: "#35131d", accent: "#2f855a", accentForeground: "#ffffff", primary: "#701a35", primaryForeground: "#ffffff" },
 };
 
 const HEX = /^#[0-9a-f]{6}$/i;

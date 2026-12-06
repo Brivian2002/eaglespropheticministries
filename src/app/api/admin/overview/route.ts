@@ -14,73 +14,99 @@ function noStoreHeaders() {
   };
 }
 
+async function withTimeout<T>(operation: Promise<T>, timeoutMs = 7_500): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error("Dashboard operation timed out")), timeoutMs);
+  });
+  try {
+    return await Promise.race([operation, timeout]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export async function GET() {
   const denied = await requireAdminApi();
   if (denied) return denied;
   const role = await getAdminRole();
+  const isSuper = role === "super";
 
-  try {
-    const products = await getActiveCatalogProducts();
-    let bloggerPublished = 0;
-    let bloggerError = "";
-    try {
-      const { total } = await fetchBloggerPosts({ maxResults: 1 });
-      bloggerPublished = total;
-    } catch {
-      bloggerError = "Blogger feed could not be reached.";
-    }
+  const results = await Promise.allSettled([
+    withTimeout(getActiveCatalogProducts()),
+    withTimeout(getAdminOverviewStats(0)),
+    withTimeout(listAdminEvents()),
+    withTimeout(listAdminAnnouncements()),
+    isSuper ? withTimeout(listPurchaseRecords(10)) : Promise.resolve([]),
+    withTimeout(
+      fetchBloggerPosts({ maxResults: 1, signal: AbortSignal.timeout(2_500), throwOnHttpError: true }),
+      3_000,
+    ),
+  ]);
 
-    const isSuper = role === "super";
-    const [stats, events, announcements, purchases] = await Promise.all([
-      getAdminOverviewStats(products.length),
-      listAdminEvents(),
-      listAdminAnnouncements(),
-      isSuper ? listPurchaseRecords(10) : Promise.resolve([]),
-    ]);
-
-    const recentActivity = [
-      ...events.slice(0, 3).map((event) => ({
-        kind: "Event" as const,
-        label: event.title,
-        at: event.updated_at.toISOString(),
-        status: event.status,
-      })),
-      ...announcements.slice(0, 3).map((item) => ({
-        kind: "Announcement" as const,
-        label: item.title,
-        at: item.updated_at.toISOString(),
-        status: item.active ? "active" : "off",
-      })),
-    ]
-      .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
-      .slice(0, 6);
-
+  const [productsResult, statsResult, eventsResult, announcementsResult, purchasesResult, bloggerResult] = results;
+  if (statsResult.status !== "fulfilled") {
     return NextResponse.json(
-      {
-        role,
-        stats,
-        products: isSuper
-          ? products.map((product) => ({
-              id: product.id,
-              title: product.title,
-              price: product.price,
-              currency: product.currency,
-              category: product.category,
-              isActive: product.isActive,
-            }))
-          : [],
-        bloggerPublished,
-        bloggerError,
-        recentTransactions: purchases,
-        recentActivity,
-        generatedAt: new Date().toISOString(),
-      },
-      { headers: noStoreHeaders() },
-    );
-  } catch {
-    return NextResponse.json(
-      { error: "The dashboard data is temporarily unavailable." },
+      { error: "Dashboard totals could not be loaded. Check the database connection and retry." },
       { status: 503, headers: noStoreHeaders() },
     );
   }
+
+  const moduleErrors: string[] = [];
+  const products = productsResult.status === "fulfilled" ? productsResult.value : [];
+  if (productsResult.status !== "fulfilled") moduleErrors.push("The bookstore catalog count is temporarily unavailable.");
+  const events = eventsResult.status === "fulfilled" ? eventsResult.value : [];
+  const announcements = announcementsResult.status === "fulfilled" ? announcementsResult.value : [];
+  if (eventsResult.status !== "fulfilled" || announcementsResult.status !== "fulfilled") {
+    moduleErrors.push("Recent events and announcements could not be fully loaded.");
+  }
+  const purchases = purchasesResult.status === "fulfilled" ? purchasesResult.value : [];
+  if (isSuper && purchasesResult.status !== "fulfilled") moduleErrors.push("Recent purchases are temporarily unavailable.");
+  const bloggerPublished = bloggerResult.status === "fulfilled" ? bloggerResult.value.total : 0;
+  const bloggerError = bloggerResult.status === "fulfilled" ? "" : "Blogger feed could not be reached.";
+
+  const stats = {
+    ...statsResult.value,
+    products: { total: productsResult.status === "fulfilled" ? products.length : null },
+  };
+  const recentActivity = [
+    ...events.slice(0, 3).map((event) => ({
+      kind: "Event" as const,
+      label: event.title,
+      at: event.updated_at.toISOString(),
+      status: event.status,
+    })),
+    ...announcements.slice(0, 3).map((item) => ({
+      kind: "Announcement" as const,
+      label: item.title,
+      at: item.updated_at.toISOString(),
+      status: item.active ? "active" : "off",
+    })),
+  ]
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime())
+    .slice(0, 6);
+
+  return NextResponse.json(
+    {
+      role,
+      stats,
+      products: isSuper
+        ? products.map((product) => ({
+            id: product.id,
+            title: product.title,
+            price: product.price,
+            currency: product.currency,
+            category: product.category,
+            isActive: product.isActive,
+          }))
+        : [],
+      bloggerPublished,
+      bloggerError,
+      moduleErrors,
+      recentTransactions: purchases,
+      recentActivity,
+      generatedAt: new Date().toISOString(),
+    },
+    { headers: noStoreHeaders() },
+  );
 }

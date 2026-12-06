@@ -26,7 +26,7 @@ interface OverviewStats {
   videos: { total: number; visible: number };
   gallery: { total: number; visible: number; albums: number };
   announcements: { total: number; active: number };
-  products: { total: number };
+  products: { total: number | null };
   purchases: { total: number; completed: number; active: number };
   media: { total: number };
 }
@@ -37,6 +37,7 @@ interface OverviewData {
   products: { id: string; title: string; price: number; currency: string; category: string; isActive: boolean }[];
   bloggerPublished: number;
   bloggerError: string;
+  moduleErrors: string[];
   recentTransactions: { reference: string; product_id: string; state: string; issued_at: string; consumed_at: string | null }[];
   recentActivity: { kind: string; label: string; at: string; status: string }[];
 }
@@ -100,13 +101,13 @@ export function OverviewDashboard() {
   const stats = data?.stats;
   const isSuper = data?.role === "super";
   const cards = stats ? [
-    { label: "Published teachings", href: "/admin/posts", value: `${stats.posts.published + (data?.bloggerPublished ?? 0)}`, note: `${stats.posts.published} current · ${data?.bloggerPublished ?? 0} archive`, icon: Newspaper, tone: "wine" as const },
+    { label: "Published teachings", href: "/admin/posts", value: `${stats.posts.published + (data?.bloggerError ? 0 : (data?.bloggerPublished ?? 0))}`, note: data?.bloggerError ? `${stats.posts.published} current · archive unavailable` : `${stats.posts.published} current · ${data?.bloggerPublished ?? 0} archive`, icon: Newspaper, tone: "wine" as const },
     { label: "Drafts & scheduled", href: "/admin/posts", value: `${stats.posts.drafts + stats.posts.scheduled}`, note: `${stats.posts.drafts} drafts · ${stats.posts.scheduled} scheduled`, icon: FileText, tone: "gold" as const },
     { label: "Videos on site", href: "/admin/videos", value: stats.videos.visible, note: `Visible of ${stats.videos.total} records`, icon: Video, tone: "blue" as const },
     { label: "Gallery photos", href: "/admin/gallery", value: stats.gallery.visible, note: `${stats.gallery.albums} albums · ${stats.gallery.total} photos total`, icon: Camera, tone: "green" as const },
     { label: "Upcoming events", href: "/admin/events", value: stats.events.upcoming, note: `From ${stats.events.published} published events`, icon: CalendarDays, tone: "gold" as const },
     { label: "Active announcements", href: "/admin/announcements", value: stats.announcements.active, note: `From ${stats.announcements.total} announcements`, icon: Megaphone, tone: "wine" as const },
-    { label: "Bookstore products", href: "/admin/bookstore", value: stats.products.total, note: "Products in the ministry catalog", icon: BookOpen, tone: "green" as const },
+    { label: "Bookstore products", href: "/admin/bookstore", value: stats.products.total ?? "—", note: stats.products.total === null ? "Catalog count unavailable" : "Products in the ministry catalog", icon: BookOpen, tone: "green" as const },
     ...(isSuper ? [{ label: "Successful purchases", href: "/admin/orders", value: stats.purchases.completed, note: `From ${stats.purchases.total} purchase records`, icon: CreditCard, tone: "blue" as const }] : []),
   ] : [];
 
@@ -154,6 +155,7 @@ export function OverviewDashboard() {
       )}
 
       {data?.bloggerError && <ErrorNote message={`Blogger archive: ${data.bloggerError}`} />}
+      {data?.moduleErrors.map((moduleError) => <ErrorNote key={moduleError} message={moduleError} />)}
 
       <div className="grid gap-4 xl:grid-cols-[1.15fr_0.85fr]">
         <section className="rounded-xl border border-white/[0.07] bg-[#18221d] p-5">

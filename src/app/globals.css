@@ -366,34 +366,34 @@ body, .bg-background, .bg-card, header, footer {
 
 /* Public-site theme adapted from Prachite; the authenticated admin keeps its own dashboard palette. */
 .prachite-site {
-  --background: #fffdfb;
-  --foreground: #202923;
+  --background: var(--epm-site-background, #ffffff);
+  --foreground: var(--epm-site-foreground, #35131d);
   --card: #ffffff;
-  --card-foreground: #202923;
+  --card-foreground: #35131d;
   --popover: #ffffff;
-  --popover-foreground: #202923;
-  --primary: #f15a24;
-  --primary-foreground: #ffffff;
-  --secondary: #fff1e9;
-  --secondary-foreground: #17372f;
-  --muted: #f5f1ed;
+  --popover-foreground: #35131d;
+  --primary: var(--epm-site-primary, #701a35);
+  --primary-foreground: var(--epm-site-primary-foreground, #ffffff);
+  --secondary: #edf5f0;
+  --secondary-foreground: #35131d;
+  --muted: #f5f1f2;
   --muted-foreground: #6d716d;
-  --accent: #ffe8dc;
-  --accent-foreground: #17372f;
-  --border: #eee5de;
-  --input: #e3d9d1;
-  --ring: #f15a24;
-  --color-royal: #f15a24;
-  --color-royal-light: #ff7645;
-  --color-royal-dark: #15382f;
-  --color-gold: #f15a24;
-  --color-gold-light: #ff8455;
-  --color-gold-dark: #c7441a;
-  --color-cream: #fff5ef;
+  --accent: #eaf3ed;
+  --accent-foreground: #35131d;
+  --border: #eadde1;
+  --input: #e3d9dc;
+  --ring: var(--epm-site-accent, #2f855a);
+  --color-royal: var(--epm-site-primary, #701a35);
+  --color-royal-light: #8b1e3f;
+  --color-royal-dark: #35131d;
+  --color-gold: var(--epm-site-accent, #2f855a);
+  --color-gold-light: #65a982;
+  --color-gold-dark: #216240;
+  --color-cream: #fff8f6;
   --color-ivory: #fffdfb;
-  --color-ministry-dark: #fff7f2;
+  --color-ministry-dark: #fffdfb;
   --color-ministry-card: #ffffff;
-  --color-ministry-surface: #fff1e9;
+  --color-ministry-surface: #edf5f0;
 }
 
 .dark .prachite-site {
@@ -411,28 +411,108 @@ body, .bg-background, .bg-card, header, footer {
   --accent-foreground: #f7f8f4;
   --border: #314139;
   --input: #314139;
+  --primary: #e9c85b;
+  --primary-foreground: #101713;
   --color-ministry-dark: #101713;
   --color-ministry-card: #18221d;
   --color-ministry-surface: #17211b;
+  --color-royal: #e0806f;
+  --color-royal-light: #ff9ca9;
+  --color-royal-dark: #101713;
+  --color-gold: #e9c85b;
+  --color-gold-light: #f1d982;
+  --color-gold-dark: #ecc96b;
 }
 
 .prachite-site .text-gradient-gold {
-  background-image: linear-gradient(135deg, #f15a24 0%, #ff9a70 50%, #f15a24 100%);
+  background-image: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
 }
 
 /* Tailwind emitted the legacy brand utilities as fixed hex values, so override
    solid public-site accents explicitly while keeping the admin palette intact. */
-.prachite-site .bg-gold,
+.prachite-site .bg-gold {
+  background-color: var(--color-gold);
+}
+
 .prachite-site .bg-royal {
-  background-color: #f15a24;
+  background-color: var(--color-royal);
 }
 
-.prachite-site .text-gold,
+.prachite-site .text-gold {
+  color: var(--color-gold);
+}
+
 .prachite-site .text-royal {
-  color: #f15a24;
+  color: var(--color-royal);
 }
 
-.prachite-site .border-gold,
-.prachite-site .border-royal {
-  border-color: #f15a24;
+.prachite-site .border-gold {
+  border-color: var(--color-gold);
 }
+
+.prachite-site .border-royal {
+  border-color: var(--color-royal);
+}
+
+.prachite-site .text-gold-dark {
+  color: var(--color-gold-dark);
+}
+
+.prachite-site .hover\:bg-gold-dark:hover {
+  background-color: var(--color-gold-dark);
+}
+
+.prachite-site .hover\:bg-royal:hover {
+  background-color: var(--color-royal);
+}
+
+.prachite-site .hover\:text-royal:hover {
+  color: var(--color-royal);
+}
+
+.prachite-site .bg-royal-gradient {
+  background-image: linear-gradient(135deg, var(--color-royal-dark) 0%, var(--color-royal) 55%, var(--color-gold) 100%);
+}
+
+.prachite-site .bg-royal-radial {
+  background-image: radial-gradient(ellipse at top center, var(--color-royal-light) 0%, var(--color-royal) 48%, var(--color-royal-dark) 100%);
+}
+
+.prachite-site .text-gradient-royal {
+  background-image: linear-gradient(135deg, var(--color-royal) 0%, var(--color-royal-light) 55%, var(--color-gold) 100%);
+}
+
+.prachite-site .section-divider {
+  background: linear-gradient(90deg, transparent 0%, var(--color-gold) 20%, var(--color-royal) 50%, var(--color-gold) 80%, transparent 100%);
+}
+
+.prachite-site :is([class~="bg-gold/5"]) { background-color: color-mix(in srgb, var(--color-gold) 5%, transparent); }
+.prachite-site :is([class~="bg-gold/10"]) { background-color: color-mix(in srgb, var(--color-gold) 10%, transparent); }
+.prachite-site :is([class~="bg-gold/15"]) { background-color: color-mix(in srgb, var(--color-gold) 15%, transparent); }
+.prachite-site :is([class~="bg-gold/20"]) { background-color: color-mix(in srgb, var(--color-gold) 20%, transparent); }
+.prachite-site :is([class~="bg-gold/40"]) { background-color: color-mix(in srgb, var(--color-gold) 40%, transparent); }
+.prachite-site :is([class~="bg-gold/50"]) { background-color: color-mix(in srgb, var(--color-gold) 50%, transparent); }
+.prachite-site :is([class~="bg-gold/60"]) { background-color: color-mix(in srgb, var(--color-gold) 60%, transparent); }
+.prachite-site :is([class~="bg-royal/5"]) { background-color: color-mix(in srgb, var(--color-royal) 5%, transparent); }
+.prachite-site :is([class~="bg-royal/10"]) { background-color: color-mix(in srgb, var(--color-royal) 10%, transparent); }
+.prachite-site :is([class~="bg-royal/20"]) { background-color: color-mix(in srgb, var(--color-royal) 20%, transparent); }
+.prachite-site :is([class~="bg-royal/40"]) { background-color: color-mix(in srgb, var(--color-royal) 40%, transparent); }
+.prachite-site .text-gold\/30 { color: color-mix(in srgb, var(--color-gold) 30%, transparent); }
+.prachite-site .text-gold\/50 { color: color-mix(in srgb, var(--color-gold) 50%, transparent); }
+.prachite-site .text-gold\/80 { color: color-mix(in srgb, var(--color-gold) 80%, transparent); }
+.prachite-site .text-royal\/20 { color: color-mix(in srgb, var(--color-royal) 20%, transparent); }
+.prachite-site .text-royal\/40 { color: color-mix(in srgb, var(--color-royal) 40%, transparent); }
+.prachite-site .text-royal\/50 { color: color-mix(in srgb, var(--color-royal) 50%, transparent); }
+.prachite-site .text-royal\/60 { color: color-mix(in srgb, var(--color-royal) 60%, transparent); }
+.prachite-site :is([class~="border-gold/5"]) { border-color: color-mix(in srgb, var(--color-gold) 5%, transparent); }
+.prachite-site :is([class~="border-gold/10"]) { border-color: color-mix(in srgb, var(--color-gold) 10%, transparent); }
+.prachite-site :is([class~="border-gold/20"]) { border-color: color-mix(in srgb, var(--color-gold) 20%, transparent); }
+.prachite-site :is([class~="border-gold/25"]) { border-color: color-mix(in srgb, var(--color-gold) 25%, transparent); }
+.prachite-site :is([class~="border-gold/30"]) { border-color: color-mix(in srgb, var(--color-gold) 30%, transparent); }
+.prachite-site :is([class~="border-gold/40"]) { border-color: color-mix(in srgb, var(--color-gold) 40%, transparent); }
+.prachite-site :is([class~="border-gold/50"]) { border-color: color-mix(in srgb, var(--color-gold) 50%, transparent); }
+.prachite-site :is([class~="border-gold/60"]) { border-color: color-mix(in srgb, var(--color-gold) 60%, transparent); }
+.prachite-site :is([class~="border-royal/20"]) { border-color: color-mix(in srgb, var(--color-royal) 20%, transparent); }
+.prachite-site :is([class~="border-royal/25"]) { border-color: color-mix(in srgb, var(--color-royal) 25%, transparent); }
+.prachite-site :is([class~="border-royal/30"]) { border-color: color-mix(in srgb, var(--color-royal) 30%, transparent); }
+.prachite-site :is([class~="border-royal/40"]) { border-color: color-mix(in srgb, var(--color-royal) 40%, transparent); }

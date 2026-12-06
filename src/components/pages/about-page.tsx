@@ -129,49 +129,66 @@ export function AboutPage() {
       </section>
 
       {/* ──────── MISSION & VISION ──────── */}
-      <section className="py-20 md:py-28 bg-royal">
-        <div className="container mx-auto px-4 md:px-8">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={stagger} className="max-w-5xl mx-auto">
-            <motion.div variants={fadeInUp} custom={0} className="text-center mb-16">
-              <span className="text-gold text-xs tracking-[0.3em] uppercase font-medium">Our Purpose</span>
-              <h2 className="text-3xl md:text-4xl font-bold font-[var(--font-playfair)] text-white mt-3 mb-4">Mission &amp; Vision</h2>
-              <div className="section-divider w-24 mx-auto" />
+      <section id="mission-vision" className="relative isolate overflow-hidden bg-white py-20 md:py-28">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="absolute -left-32 top-12 h-72 w-72 rounded-full bg-[#701a35]/[0.035] blur-3xl" />
+          <div className="absolute -right-28 bottom-0 h-80 w-80 rounded-full bg-[#2f855a]/[0.07] blur-3xl" />
+          <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#2f855a]/40 to-transparent" />
+        </div>
+        <div className="container relative mx-auto px-4 md:px-8">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={stagger} className="mx-auto max-w-6xl">
+            <motion.div variants={fadeInUp} custom={0} className="mx-auto mb-12 max-w-2xl text-center md:mb-16">
+              <span className="inline-flex items-center gap-2 rounded-full border border-gold/30 bg-gold/10 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.22em] text-gold">
+                <span className="h-1.5 w-1.5 rounded-full bg-gold" /> Our purpose &amp; calling
+              </span>
+              <h2 className="mt-5 font-[var(--font-playfair)] text-3xl font-bold tracking-tight text-royal md:text-5xl">Mission &amp; Vision</h2>
+              <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-muted-foreground md:text-base">
+                Equipping God&apos;s servants and preparing the Church to live ready for the return of Jesus Christ.
+              </p>
+              <div className="mx-auto mt-6 h-1 w-16 rounded-full bg-gradient-to-r from-[#2f855a] to-[#701a35]" />
             </motion.div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <motion.div variants={fadeInUp} custom={1}>
-                <Card className="border-gold/20 h-full">
-                  <CardContent className="p-8">
-                    <div className="w-14 h-14 rounded-full bg-gold/10 flex items-center justify-center mb-6">
-                      <Target className="h-6 w-6 text-gold" />
+            <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
+              <motion.article variants={fadeInUp} custom={1} className="group relative flex min-h-[350px] flex-col overflow-hidden rounded-[28px] bg-royal p-8 text-white shadow-xl shadow-[#701a35]/10 md:p-10">
+                <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-16 h-56 w-56 rounded-full border border-white/10" />
+                <div aria-hidden="true" className="pointer-events-none absolute -right-2 -top-6 h-36 w-36 rounded-full border border-white/[0.07]" />
+                <div className="relative flex h-full flex-1 flex-col">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/15 bg-white/10 text-gold shadow-inner">
+                      <Target className="h-6 w-6" />
                     </div>
-                    <h3 className="text-xl font-bold font-[var(--font-playfair)] text-royal mb-4">Our Mission</h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      To groom and equip servants of God for the work of the ministry,
-                      revealing biblical truths, teaching the mind of Christ, and
-                      preparing the Body of Christ for the return of our Lord Jesus
-                      Christ.
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                    <span className="font-[var(--font-playfair)] text-6xl font-semibold leading-none text-white/[0.12]">01</span>
+                  </div>
+                  <p className="mt-9 text-[10px] font-semibold uppercase tracking-[0.24em] text-white/55">Our Mission</p>
+                  <h3 className="mt-2 font-[var(--font-playfair)] text-2xl font-semibold text-white md:text-3xl">Equip. Reveal. Prepare.</h3>
+                  <p className="mt-5 max-w-lg text-sm leading-7 text-white/75 md:text-base">
+                    To groom and equip servants of God for the work of the ministry, revealing biblical truths, teaching the mind of Christ, and preparing the Body of Christ for the return of our Lord Jesus Christ.
+                  </p>
+                  <div className="mt-auto flex items-center gap-3 pt-8 text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+                    <span className="h-px w-9 bg-gold" /> Faithful service · Biblical truth
+                  </div>
+                </div>
+              </motion.article>
 
-              <motion.div variants={fadeInUp} custom={2}>
-                <Card className="border-gold/20 h-full">
-                  <CardContent className="p-8">
-                    <div className="w-14 h-14 rounded-full bg-gold/10 flex items-center justify-center mb-6">
-                      <Eye className="h-6 w-6 text-gold" />
+              <motion.article variants={fadeInUp} custom={2} className="group relative flex min-h-[350px] flex-col overflow-hidden rounded-[28px] border border-gold/30 bg-[#f3f7f4] p-8 shadow-lg shadow-[#2f855a]/[0.07] md:p-10">
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -right-10 h-64 w-64 rounded-full border border-[#2f855a]/10" />
+                <div className="relative flex h-full flex-1 flex-col">
+                  <div className="flex items-center justify-between">
+                    <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-gold/20 bg-white text-gold shadow-sm">
+                      <Eye className="h-6 w-6" />
                     </div>
-                    <h3 className="text-xl font-bold font-[var(--font-playfair)] text-royal mb-4">Our Vision</h3>
-                    <p className="text-muted-foreground leading-relaxed">
-                      To see a Church that is spiritually prepared, biblically
-                      grounded, and prophetically awakened — a people who walk in
-                      the fullness of God&apos;s purpose and are ready for the
-                      second coming of the Lord.
-                    </p>
-                  </CardContent>
-                </Card>
-              </motion.div>
+                    <span className="font-[var(--font-playfair)] text-6xl font-semibold leading-none text-royal/[0.10]">02</span>
+                  </div>
+                  <p className="mt-9 text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-dark">Our Vision</p>
+                  <h3 className="mt-2 font-[var(--font-playfair)] text-2xl font-semibold text-royal md:text-3xl">A Church ready for His return.</h3>
+                  <p className="mt-5 max-w-lg text-sm leading-7 text-muted-foreground md:text-base">
+                    To see a Church that is spiritually prepared, biblically grounded, and prophetically awakened — a people who walk in the fullness of God&apos;s purpose and are ready for the second coming of the Lord.
+                  </p>
+                  <div className="mt-auto flex items-center gap-3 pt-8 text-[10px] font-medium uppercase tracking-[0.18em] text-royal/60">
+                    <span className="h-px w-9 bg-royal" /> Spiritually prepared · Prophetically awake
+                  </div>
+                </div>
+              </motion.article>
             </div>
           </motion.div>
         </div>

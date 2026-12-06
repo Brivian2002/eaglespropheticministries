@@ -114,6 +114,8 @@ export async function fetchBloggerPosts(options?: {
   maxResults?: number;
   startIndex?: number;
   label?: string;
+  signal?: AbortSignal;
+  throwOnHttpError?: boolean;
 }): Promise<{ posts: BlogPost[]; total: number }> {
   const maxResults = options?.maxResults ?? 10;
   const startIndex = options?.startIndex ?? 1;
@@ -134,10 +136,12 @@ export async function fetchBloggerPosts(options?: {
   const res = await fetch(url, {
     headers: { Accept: "application/json" },
     next: { revalidate: 3600 },
+    signal: options?.signal,
   });
 
   if (!res.ok) {
     console.error(`[Blogger Feed] HTTP ${res.status}`);
+    if (options?.throwOnHttpError) throw new Error(`Blogger feed returned HTTP ${res.status}`);
     return { posts: [], total: 0 };
   }
 
