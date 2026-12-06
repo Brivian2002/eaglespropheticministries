@@ -3,8 +3,36 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MessageCircle, X, Send, Loader2, Trash2, Bot, User } from "lucide-react";
+import ReactMarkdown, { type Components } from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+
+const CHAT_HEADING_CLASS = "mt-2 font-[var(--font-playfair)] text-sm font-semibold text-royal dark:text-gold";
+
+const CHAT_MARKDOWN_COMPONENTS: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0 whitespace-pre-wrap">{children}</p>,
+  h1: ({ children }) => <h3 className={CHAT_HEADING_CLASS}>{children}</h3>,
+  h2: ({ children }) => <h3 className={CHAT_HEADING_CLASS}>{children}</h3>,
+  h3: ({ children }) => <h3 className={CHAT_HEADING_CLASS}>{children}</h3>,
+  ul: ({ children }) => <ul className="my-2 list-disc space-y-1 pl-4">{children}</ul>,
+  ol: ({ children }) => <ol className="my-2 list-decimal space-y-1 pl-4">{children}</ol>,
+  li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold text-royal dark:text-gold">{children}</strong>,
+  em: ({ children }) => <em className="italic">{children}</em>,
+  a: ({ children, href }) => (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="font-medium text-royal underline decoration-gold underline-offset-2 dark:text-gold"
+    >
+      {children}
+    </a>
+  ),
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-2 border-gold pl-3 italic">{children}</blockquote>
+  ),
+};
 
 interface ChatMessage {
   role: "user" | "assistant";
@@ -222,7 +250,13 @@ export function AIChatWidget() {
                         : "bg-muted text-foreground rounded-bl-md"
                     }`}
                   >
-                    {msg.content}
+                    {msg.role === "assistant" ? (
+                      <ReactMarkdown components={CHAT_MARKDOWN_COMPONENTS}>
+                        {msg.content}
+                      </ReactMarkdown>
+                    ) : (
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    )}
                   </div>
                   {msg.role === "user" && (
                     <div className="w-7 h-7 rounded-full bg-gold/10 flex items-center justify-center flex-shrink-0 mt-1">
