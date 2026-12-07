@@ -84,15 +84,19 @@ describe("GET /api/admin/overview", () => {
     expect(body.recentActivity[0].label).toBe("Recently edited event");
   });
 
-  it("returns a clear retryable response when the core totals cannot load", async () => {
+  it("returns Blogger and catalog data with explicit unavailable values when database totals fail", async () => {
     mocks.getAdminOverviewStats.mockRejectedValue(new Error("database unavailable"));
 
     const response = await GET();
     const body = await response.json();
 
-    expect(response.status).toBe(503);
-    expect(body.error).toContain("Dashboard totals could not be loaded");
-    expect(body.diagnostic.failureClass).toBe("database-error");
+    expect(response.status).toBe(200);
+    expect(body.databaseAvailable).toBe(false);
+    expect(body.bloggerPublished).toBe(7);
+    expect(body.stats.posts.total).toBeNull();
+    expect(body.stats.videos.visible).toBeNull();
+    expect(body.stats.products.total).toBe(1);
+    expect(body.moduleErrors.join(" ")).toContain("Database-backed dashboard totals are temporarily unavailable");
     expect(JSON.stringify(body)).not.toContain("database unavailable");
   });
 });

@@ -169,17 +169,29 @@ export function parseVideoInput(body: unknown): { input: AdminVideoInputFields }
 }
 
 export function extractYouTubeIdPublic(url: string): string | null {
-  const patterns = [
-    /(?:youtube\.com\/watch\?(?:.*&)?v=)([A-Za-z0-9_-]{11})/,
-    /(?:youtu\.be\/)([A-Za-z0-9_-]{11})/,
-    /(?:youtube\.com\/(?:embed|shorts|live)\/)([A-Za-z0-9_-]{11})/,
-  ];
-  for (const pattern of patterns) {
-    const match = url.match(pattern);
-    if (match) return match[1];
+  const value = url.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(value)) return value;
+  let parsed: URL;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+  } catch {
+    return null;
   }
-  if (/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
-  return null;
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
+  const host = parsed.hostname.toLowerCase();
+  const isYouTube = ["youtube.com", "youtube-nocookie.com", "youtu.be"]
+    .some((domain) => host === domain || host.endsWith(`.${domain}`));
+  if (!isYouTube) return null;
+
+  let candidate: string | null = null;
+  if (host === "youtu.be" || host.endsWith(".youtu.be")) {
+    candidate = parsed.pathname.split("/").filter(Boolean)[0] ?? null;
+  } else if (parsed.pathname === "/watch") {
+    candidate = parsed.searchParams.get("v");
+  } else {
+    candidate = parsed.pathname.match(/^\/(?:embed|shorts|live|v)\/([A-Za-z0-9_-]{11})\/?$/)?.[1] ?? null;
+  }
+  return candidate && /^[A-Za-z0-9_-]{11}$/.test(candidate) ? candidate : null;
 }
 
 export interface AdminGalleryInputFields {

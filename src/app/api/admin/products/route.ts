@@ -46,6 +46,23 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({ error: "Unknown product." }, { status: 400, headers: noStoreHeaders() });
   }
 
+  let coverImage: string | null | undefined;
+  if (Object.prototype.hasOwnProperty.call(body, "coverImage")) {
+    if (body.coverImage === null) {
+      coverImage = null;
+    } else if (typeof body.coverImage === "string") {
+      const candidate = body.coverImage.trim();
+      const staticMedia = /^\/images\/(?!.*\.\.)[^?#\\\u0000-\u001f]{1,450}$/i.test(candidate);
+      const uploadedMedia = /^\/api\/media\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(candidate);
+      if (!staticMedia && !uploadedMedia) {
+        return NextResponse.json({ error: "Choose a cover image from the ministry media library." }, { status: 400, headers: noStoreHeaders() });
+      }
+      coverImage = candidate;
+    } else {
+      return NextResponse.json({ error: "Choose a cover image from the ministry media library." }, { status: 400, headers: noStoreHeaders() });
+    }
+  }
+
   let price: number | null = null;
   if (body.price !== undefined && body.price !== null) {
     if (!Number.isInteger(body.price) || (body.price as number) < 100 || (body.price as number) > 100_000_000) {
@@ -66,7 +83,7 @@ export async function PUT(request: NextRequest) {
   if (typeof body.isActive === "boolean") isActive = body.isActive;
 
   try {
-    const override = await upsertProductOverride({ productId, description, price, isActive });
+    const override = await upsertProductOverride({ productId, description, price, isActive, coverImage });
     clearProductOverridesCache();
     return NextResponse.json({ override }, { headers: noStoreHeaders() });
   } catch {

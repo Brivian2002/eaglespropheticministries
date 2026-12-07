@@ -147,7 +147,11 @@ export function VideosManager() {
                     variant="ghost"
                     size="sm"
                     className="h-8 text-xs"
-                    onClick={() => setForm({ id: video.id, youtubeUrl: `https://www.youtube.com/watch?v=${video.youtube_id}`, title: video.title, description: video.description, category: video.category, featured: video.featured, visible: video.visible })}
+                    onClick={() => {
+                      setFormError("");
+                      setForm({ id: video.id, youtubeUrl: `https://www.youtube.com/watch?v=${video.youtube_id}`, title: video.title, description: video.description, category: video.category, featured: video.featured, visible: video.visible });
+                      setDialogOpen(true);
+                    }}
                   >
                     <Pencil className="mr-1 h-3.5 w-3.5" /> Edit
                   </Button>

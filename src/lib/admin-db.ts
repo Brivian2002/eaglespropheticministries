@@ -229,6 +229,7 @@ async function ensureAdminSchema(): Promise<void> {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       )
     `;
+    await sql`ALTER TABLE epm_product_overrides ADD COLUMN IF NOT EXISTS cover_image TEXT`;
     await sql`
       CREATE TABLE IF NOT EXISTS epm_admin_media (
         id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -745,13 +746,14 @@ export interface ProductOverrideRow {
   description: string | null;
   price: number | null;
   is_active: boolean | null;
+  cover_image: string | null;
   updated_at: Date;
 }
 
 export async function listProductOverrides(): Promise<ProductOverrideRow[]> {
   await ensureAdminSchema();
   return await getSql()<ProductOverrideRow[]>`
-    SELECT product_id, description, price, is_active, updated_at
+    SELECT product_id, description, price, is_active, cover_image, updated_at
     FROM epm_product_overrides
   `;
 }
@@ -761,15 +763,17 @@ export async function upsertProductOverride(input: {
   description: string | null;
   price: number | null;
   isActive: boolean | null;
+  coverImage?: string | null;
 }): Promise<ProductOverrideRow> {
   await ensureAdminSchema();
   const rows = await getSql()<ProductOverrideRow[]>`
-    INSERT INTO epm_product_overrides (product_id, description, price, is_active, updated_at)
-    VALUES (${input.productId}, ${input.description}, ${input.price}, ${input.isActive}, NOW())
+    INSERT INTO epm_product_overrides (product_id, description, price, is_active, cover_image, updated_at)
+    VALUES (${input.productId}, ${input.description}, ${input.price}, ${input.isActive}, ${input.coverImage ?? null}, NOW())
     ON CONFLICT (product_id) DO UPDATE SET
       description = EXCLUDED.description,
       price = EXCLUDED.price,
       is_active = EXCLUDED.is_active,
+      cover_image = CASE WHEN ${input.coverImage !== undefined} THEN EXCLUDED.cover_image ELSE epm_product_overrides.cover_image END,
       updated_at = NOW()
     RETURNING *
   `;

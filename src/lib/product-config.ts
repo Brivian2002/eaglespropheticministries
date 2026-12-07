@@ -120,7 +120,7 @@ async function loadOverrides() {
   }
 }
 
-/** Catalog merged with admin overrides (price, description, availability). */
+/** Catalog merged with admin overrides (price, description, availability, cover image). */
 export async function getCatalogProducts(): Promise<ProductConfig[]> {
   const overrides = await loadOverrides();
   return PRODUCTS.map((product) => {
@@ -131,6 +131,7 @@ export async function getCatalogProducts(): Promise<ProductConfig[]> {
       price: Number.isInteger(override.price) && (override.price as number) >= 100 ? (override.price as number) : product.price,
       description: override.description ?? product.description,
       isActive: override.is_active ?? product.isActive,
+      coverImage: override.cover_image ?? product.coverImage,
     };
   });
 }

@@ -1,12 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, RefreshCw, Save } from "lucide-react";
+import Image from "next/image";
+import { ImagePlus, Loader2, RefreshCw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { MediaPicker } from "@/components/admin/media-picker";
 import { adminFetch, ErrorNote, formatDateTime, formatGhs, StatusBadge } from "@/components/admin/ui-bits";
 
 interface Override {
@@ -14,6 +16,7 @@ interface Override {
   description: string | null;
   price: number | null;
   is_active: boolean | null;
+  cover_image: string | null;
   updated_at: string;
 }
 
@@ -32,12 +35,14 @@ const PRODUCTS = [
     name: "THE ENDTIMES PROPHETIC GUIDE — Digital PDF",
     basePrice: 16000,
     baseDescription: "A digital PDF edition of Prophet Gabriel Christ Alorgo’s teaching on understanding biblical end-times prophecies.",
+    defaultCoverImage: "/images/EPMBook.jpg",
   },
   {
     id: "the-endtimes-prophetic-guide-android-app",
     name: "THE ENDTIMES PROPHETIC GUIDE — Android App Bundle",
     basePrice: 20000,
     baseDescription: "The Android app bundle contains both the complete book PDF and its audiobook inside the app for reading and listening.",
+    defaultCoverImage: "/images/EPMBook.jpg",
   },
 ];
 
@@ -49,7 +54,8 @@ export function BookstoreManager() {
   const [formError, setFormError] = useState("");
   const [savedProduct, setSavedProduct] = useState<string | null>(null);
   const [saving, setSaving] = useState<string | null>(null);
-  const [drafts, setDrafts] = useState<Record<string, { price: string; description: string; isActive: boolean }>>({});
+  const [pickerFor, setPickerFor] = useState<string | null>(null);
+  const [drafts, setDrafts] = useState<Record<string, { price: string; description: string; isActive: boolean; coverImage: string }>>({});
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,6 +74,7 @@ export function BookstoreManager() {
             price: String((override?.price ?? product.basePrice) / 100),
             description: override?.description ?? product.baseDescription,
             isActive: override?.is_active ?? true,
+            coverImage: override?.cover_image ?? product.defaultCoverImage,
           }];
         }),
       ));
@@ -100,6 +107,7 @@ export function BookstoreManager() {
         price: pesewas,
         description: draft.description,
         isActive: draft.isActive,
+        coverImage: draft.coverImage,
       }),
     });
     if (result.ok) {
@@ -144,6 +152,18 @@ export function BookstoreManager() {
                   <p className="text-xs text-muted-foreground">
                     Default price {formatGhs(product.basePrice)}{override ? ` · overridden ${formatDateTime(override.updated_at)}` : ""}
                   </p>
+                  <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-muted/30 p-3">
+                    <span className="relative h-24 w-20 shrink-0 overflow-hidden rounded-md border border-border bg-background">
+                      {draft?.coverImage && <Image src={draft.coverImage} alt={`${product.name} cover preview`} fill sizes="80px" className="object-contain" unoptimized={draft.coverImage.startsWith("/api/")} />}
+                    </span>
+                    <div className="space-y-2">
+                      <div><p className="text-sm font-medium">Book cover image</p><p className="text-xs text-muted-foreground">Choose an existing image or upload one to the media library.</p></div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={() => setPickerFor(product.id)}><ImagePlus className="mr-2 h-4 w-4" /> Choose image</Button>
+                        {draft?.coverImage !== product.defaultCoverImage && <Button type="button" variant="ghost" size="sm" onClick={() => setDrafts((current) => ({ ...current, [product.id]: { ...current[product.id], coverImage: product.defaultCoverImage } }))}>Use default cover</Button>}
+                      </div>
+                    </div>
+                  </div>
                   <div className="grid gap-3 sm:grid-cols-[140px_1fr]">
                     <div>
                       <Label htmlFor={`price-${product.id}`}>Price (GHS)</Label>
@@ -225,6 +245,16 @@ export function BookstoreManager() {
           )}
         </CardContent>
       </Card>
+      <MediaPicker
+        open={pickerFor !== null}
+        onOpenChange={(open) => { if (!open) setPickerFor(null); }}
+        onSelect={(url) => {
+          if (!pickerFor) return;
+          const productId = pickerFor;
+          setDrafts((current) => ({ ...current, [productId]: { ...current[productId], coverImage: url } }));
+          setPickerFor(null);
+        }}
+      />
     </div>
   );
 }

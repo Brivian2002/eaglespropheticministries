@@ -46,18 +46,14 @@ export async function GET() {
   ]);
 
   const [productsResult, statsResult, eventsResult, announcementsResult, purchasesResult, bloggerResult] = results;
+  const moduleErrors: string[] = [];
   if (statsResult.status !== "fulfilled") {
     const failure = getSafeDatabaseFailure(
       statsResult.reason,
-      "Dashboard totals could not be loaded.",
+      "Database-backed dashboard totals are temporarily unavailable.",
     );
-    return NextResponse.json(
-      failure,
-      { status: 503, headers: noStoreHeaders() },
-    );
+    moduleErrors.push(failure.error);
   }
-
-  const moduleErrors: string[] = [];
   const products = productsResult.status === "fulfilled" ? productsResult.value : [];
   if (productsResult.status !== "fulfilled") moduleErrors.push("The bookstore catalog count is temporarily unavailable.");
   const events = eventsResult.status === "fulfilled" ? eventsResult.value : [];
@@ -67,14 +63,23 @@ export async function GET() {
   }
   const purchases = purchasesResult.status === "fulfilled" ? purchasesResult.value : [];
   if (isSuper && purchasesResult.status !== "fulfilled") moduleErrors.push("Recent purchases are temporarily unavailable.");
-  const bloggerPublished = bloggerResult.status === "fulfilled" ? bloggerResult.value.total : 0;
+  const bloggerPublished = bloggerResult.status === "fulfilled" ? bloggerResult.value.total : null;
   const bloggerError = bloggerResult.status === "fulfilled" ? "" : "Blogger feed could not be reached.";
 
-  const stats = {
+  const stats = statsResult.status === "fulfilled" ? {
     ...statsResult.value,
     products: { total: productsResult.status === "fulfilled" ? products.length : null },
+  } : {
+    posts: { total: null, published: null, drafts: null, scheduled: null },
+    events: { total: null, published: null, upcoming: null },
+    videos: { total: null, visible: null },
+    gallery: { total: null, visible: null, albums: null },
+    announcements: { total: null, active: null },
+    products: { total: productsResult.status === "fulfilled" ? products.length : null },
+    purchases: { total: null, completed: null, active: null, available: false },
+    media: { total: null },
   };
-  if (isSuper && !stats.purchases.available) {
+  if (isSuper && statsResult.status === "fulfilled" && !stats.purchases.available) {
     moduleErrors.push("Download-ticket counts are temporarily unavailable; no payment total is shown here.");
   }
   const recentActivity = [
@@ -98,6 +103,7 @@ export async function GET() {
     {
       role,
       stats,
+      databaseAvailable: statsResult.status === "fulfilled",
       products: isSuper
         ? products.map((product) => ({
             id: product.id,
@@ -113,6 +119,7 @@ export async function GET() {
       moduleErrors,
       activityUnavailable: eventsResult.status !== "fulfilled" || announcementsResult.status !== "fulfilled",
       recentTransactions: purchases,
+      purchasesAvailable: purchasesResult.status === "fulfilled",
       recentActivity,
       generatedAt: new Date().toISOString(),
     },

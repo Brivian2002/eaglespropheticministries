@@ -111,7 +111,26 @@ export function SettingsManager() {
     return <div className="flex items-center justify-center py-16 text-muted-foreground"><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading settings…</div>;
   }
 
-  if (!promo || !homepage) return <ErrorNote message={error || "Settings unavailable."} />;
+  if (!promo || !homepage) {
+    return (
+      <div className="space-y-4">
+        <div>
+          <h1 className="font-[var(--font-playfair)] text-xl font-bold text-foreground">Website Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Saved settings are not available yet, so the editor is being held open without changing any stored values.</p>
+        </div>
+        <Card className="rounded-xl border-border">
+          <CardContent className="space-y-3 p-5">
+            <h2 className="text-sm font-semibold text-foreground">Could not load the current settings</h2>
+            <ErrorNote message={error || "The database did not return the saved settings."} />
+            <p className="text-sm text-muted-foreground">The existing website settings have not been changed. Retry after the database connection is available; the editor will only enable saving after it has loaded the current values.</p>
+            <Button variant="outline" size="sm" onClick={() => void load()} disabled={loading}>
+              {loading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Checking…</> : "Retry loading settings"}
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

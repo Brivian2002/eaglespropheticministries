@@ -83,6 +83,7 @@ describe("GET /api/products", () => {
     expect(serialized).not.toContain(privateApkId);
     expect(serialized).not.toContain("googleDriveFileId");
     expect(serialized).not.toContain("fileName");
+    expect(body.products[0].coverImage).toBe("/cover.jpg");
     // Release gate defaults to open; the explicit "false" flag closes it.
     const android = body.products.find((product: { category: string }) => product.category === "android-app-bundle");
     expect(android).toMatchObject({ releaseReady: true, purchasable: false });
