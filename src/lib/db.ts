@@ -20,9 +20,15 @@ export function getSql(): SqlClient {
   }
   if (!globals.__epmSql) {
     globals.__epmSql = postgres(url, {
-      max: 3,
+      // Supabase recommends one client connection per warm serverless instance.
+      // Supavisor transaction mode can hang on pipelined queries; Postgres.js
+      // documents max_pipeline: 1 as the compatible setting.
+      max: 1,
+      max_pipeline: 1,
       idle_timeout: 10,
       connect_timeout: 10,
+      queue_timeout: 12,
+      query_timeout: 12,
       prepare: false,
       ...(process.env.DATABASE_PASSWORD
         ? { password: process.env.DATABASE_PASSWORD, ssl: "require" as const }

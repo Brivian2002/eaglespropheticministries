@@ -10,7 +10,7 @@ export async function adminFetch<T>(
 ): Promise<{ ok: true; data: T } | { ok: false; error: string }> {
   try {
     const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 10_000);
+    const timeout = window.setTimeout(() => controller.abort(), 20_000);
     const response = await fetch(url, {
       cache: "no-store", signal: controller.signal,
       headers: options?.body ? { "Content-Type": "application/json" } : undefined,
