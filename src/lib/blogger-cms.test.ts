@@ -1,8 +1,8 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { mapBloggerPostToAdmin } from "./blogger-cms";
+import { describeBloggerError, mapBloggerPostToAdmin } from "./blogger-cms";
 import { encodeBloggerPostContent } from "./blogger-post-meta";
 
 describe("Blogger CMS mapping", () => {
@@ -57,4 +57,29 @@ describe("Blogger CMS mapping", () => {
     expect(mapBloggerPostToAdmin({ id: "4", url: "https://example.com/hello.html", content: "<p>Hello world</p>" }))
       .toMatchObject({ slug: "hello", summary: "Hello world", category: "blog", status: "published" });
   });
+
+  it("names missing server configuration without exposing any values", () => {
+    vi.stubEnv("BLOG_ID", "");
+    vi.stubEnv("BLOGGER_CLIENT_ID", "");
+    vi.stubEnv("BLOGGER_CLIENT_SECRET", "");
+    vi.stubEnv("BLOGGER_REFRESH_TOKEN", "");
+    const message = describeBloggerError(new Error("internal details"));
+    expect(message).toContain("BLOG_ID");
+    expect(message).toContain("BLOGGER_REFRESH_TOKEN");
+    expect(message).not.toContain("internal details");
+  });
+
+  it("distinguishes rejected OAuth grants and permission/API configuration errors", () => {
+    vi.stubEnv("BLOG_ID", "test-blog-id");
+    vi.stubEnv("BLOGGER_CLIENT_ID", "test-client-id");
+    vi.stubEnv("BLOGGER_CLIENT_SECRET", "test-client-secret");
+    vi.stubEnv("BLOGGER_REFRESH_TOKEN", "test-refresh-token");
+    expect(describeBloggerError({ response: { data: { error: "invalid_grant" } } })).toContain("refresh token");
+    expect(describeBloggerError({ response: { status: 403, data: { error: { errors: [{ reason: "accessNotConfigured" }] } } } }))
+      .toContain("not enabled");
+    expect(describeBloggerError({ response: { status: 403, data: { error: { errors: [{ reason: "insufficientPermissions" }] } } } }))
+      .toContain("lacks permission");
+  });
 });
+
+afterEach(() => vi.unstubAllEnvs());

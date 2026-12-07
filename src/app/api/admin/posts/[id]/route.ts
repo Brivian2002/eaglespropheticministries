@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-api";
 import { parsePostInput } from "@/lib/admin-input";
-import { deleteBloggerAdminPost, listBloggerAdminPosts, updateBloggerAdminPost } from "@/lib/blogger-cms";
+import { deleteBloggerAdminPost, describeBloggerError, listBloggerAdminPosts, updateBloggerAdminPost } from "@/lib/blogger-cms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -38,9 +38,9 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
     const post = await updateBloggerAdminPost(id, parsed.input);
     return NextResponse.json({ post }, { headers: noStoreHeaders() });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "The post could not be updated in Blogger. Please check its connection and try again." },
+      { error: describeBloggerError(error) },
       { status: 503, headers: noStoreHeaders() },
     );
   }
@@ -60,9 +60,9 @@ export async function DELETE(_request: NextRequest, { params }: { params: Promis
     }
     await deleteBloggerAdminPost(id);
     return NextResponse.json({ success: true }, { headers: noStoreHeaders() });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "The post could not be deleted from Blogger. Please check its connection and try again." },
+      { error: describeBloggerError(error) },
       { status: 503, headers: noStoreHeaders() },
     );
   }

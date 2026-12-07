@@ -32,13 +32,78 @@ function getBlogId(): string {
   return id;
 }
 
+const BLOGGER_ENV_KEYS = [
+  "BLOG_ID",
+  "BLOGGER_CLIENT_ID",
+  "BLOGGER_CLIENT_SECRET",
+  "BLOGGER_REFRESH_TOKEN",
+] as const;
+
+function missingBloggerEnvironment(): string[] {
+  return BLOGGER_ENV_KEYS.filter((key) => !process.env[key]?.trim());
+}
+
+/** Returns a safe, actionable message; never includes an environment value or OAuth response body. */
+export function describeBloggerError(error: unknown): string {
+  const missing = missingBloggerEnvironment();
+  if (missing.length) {
+    return `Blogger configuration is incomplete. Add these Vercel Production variables: ${missing.join(", ")}, then redeploy.`;
+  }
+
+  const value = error && typeof error === "object" ? error as Record<string, unknown> : {};
+  const response = value.response && typeof value.response === "object"
+    ? value.response as Record<string, unknown>
+    : {};
+  const status = typeof response.status === "number" ? response.status : undefined;
+  const data = response.data && typeof response.data === "object"
+    ? response.data as Record<string, unknown>
+    : {};
+  const apiDetails = data.error && typeof data.error === "object" ? data.error as Record<string, unknown> : {};
+  const apiError = typeof data.error === "string"
+    ? data.error
+    : typeof apiDetails.status === "string" ? apiDetails.status : "";
+  const errors = Array.isArray(apiDetails.errors) ? apiDetails.errors : [];
+  const reasons = errors.flatMap((entry) => {
+    if (!entry || typeof entry !== "object") return [];
+    const value = (entry as Record<string, unknown>).reason;
+    return typeof value === "string" ? [value] : [];
+  });
+  const reason = [
+    typeof data.error_description === "string" ? data.error_description : "",
+    typeof apiDetails.message === "string" ? apiDetails.message : "",
+    ...reasons,
+  ].join(" ");
+  const code = typeof value.code === "string" ? value.code : "";
+  const message = typeof value.message === "string" ? value.message : "";
+
+  if (apiError === "invalid_grant" || code === "invalid_grant" || /invalid_grant/i.test(message)) {
+    return "Google rejected the Blogger refresh token. It may be expired, revoked, or issued for a different OAuth client/account. Reauthorize the Blogger account with the Blogger scope, update the refresh token in Vercel, and redeploy.";
+  }
+  if (status === 401 || apiError === "unauthorized") {
+    return "Google rejected the Blogger OAuth credentials. Recheck the OAuth client and refresh-token pairing in Vercel, then redeploy.";
+  }
+  if (status === 403 && /accessNotConfigured|SERVICE_DISABLED/i.test(reason)) {
+    return "The Blogger API is not enabled for the Google Cloud project used by these OAuth credentials.";
+  }
+  if (status === 403) {
+    return "The authorized Google account lacks permission for this Blogger blog, or its consent did not grant the Blogger scope. Reauthorize the correct blog owner account.";
+  }
+  if (status === 404) {
+    return "Blogger could not find this blog for the authorized account. Verify BLOG_ID and that the OAuth account has access to that blog.";
+  }
+  if (code === "ENOTFOUND" || code === "ETIMEDOUT" || code === "ECONNRESET") {
+    return "The server could not reach Google Blogger. Check the deployment's outbound network availability and retry.";
+  }
+  return status
+    ? `Blogger API request failed with HTTP ${status}. Check the authorized Blogger account and API availability, then retry.`
+    : "Blogger API request failed before a response was received. Check the OAuth connection and deployment logs, then retry.";
+}
+
 function getBlogger() {
   const clientId = process.env.BLOGGER_CLIENT_ID?.trim();
   const clientSecret = process.env.BLOGGER_CLIENT_SECRET?.trim();
   const refreshToken = process.env.BLOGGER_REFRESH_TOKEN?.trim();
-  if (!clientId || !clientSecret || !refreshToken) {
-    throw new Error("Blogger publishing is not configured.");
-  }
+  if (!clientId || !clientSecret || !refreshToken) throw new Error("Blogger OAuth is not configured.");
   const auth = new google.auth.OAuth2(clientId, clientSecret);
   auth.setCredentials({ refresh_token: refreshToken });
   return google.blogger({ version: "v3", auth });

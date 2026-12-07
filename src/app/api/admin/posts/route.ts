@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { requireAdminApi } from "@/lib/admin-api";
 import { parsePostInput } from "@/lib/admin-input";
-import { createBloggerAdminPost, listBloggerAdminPosts } from "@/lib/blogger-cms";
+import { createBloggerAdminPost, describeBloggerError, listBloggerAdminPosts } from "@/lib/blogger-cms";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -16,9 +16,9 @@ export async function GET() {
   try {
     const posts = await listBloggerAdminPosts();
     return NextResponse.json({ posts }, { headers: noStoreHeaders() });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "Blogger could not be reached. Check the server-side Blogger OAuth configuration and try again." },
+      { error: describeBloggerError(error) },
       { status: 503, headers: noStoreHeaders() },
     );
   }
@@ -47,9 +47,9 @@ export async function POST(request: NextRequest) {
     }
     const post = await createBloggerAdminPost(parsed.input);
     return NextResponse.json({ post }, { status: 201, headers: noStoreHeaders() });
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "The post could not be saved to Blogger. Please check its connection and try again." },
+      { error: describeBloggerError(error) },
       { status: 503, headers: noStoreHeaders() },
     );
   }
