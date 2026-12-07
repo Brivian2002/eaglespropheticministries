@@ -18,7 +18,7 @@ vi.mock("@/lib/admin-input", () => ({
   parseBookPromoSettings: (value: unknown) => ({ input: value }),
 }));
 
-import { PUT } from "./route";
+import { GET, PUT } from "./route";
 
 const promo = {
   enabled: false,
@@ -94,5 +94,22 @@ describe("PUT /api/admin/settings", () => {
     expect(body.error).toContain("DATABASE_URL");
     expect(JSON.stringify(body)).not.toContain("private-secret");
     expect(JSON.stringify(body)).not.toContain("db.example");
+  });
+});
+
+describe("GET /api/admin/settings", () => {
+  it("returns the saved settings using the expected editor response shape", async () => {
+    mocks.listSettings.mockResolvedValue([{
+      key: "bookPromo",
+      value: promo,
+      updated_at: new Date("2026-12-07T00:00:00.000Z"),
+    }]);
+
+    const response = await GET();
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.settings).toEqual([expect.objectContaining({ key: "bookPromo", value: promo })]);
+    expect(mocks.requireAdminApi).toHaveBeenCalledWith("super");
   });
 });

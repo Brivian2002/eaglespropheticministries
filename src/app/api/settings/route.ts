@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getSql } from "@/lib/db";
 import { DEFAULT_SITE_THEME, normalizeSiteTheme } from "@/lib/site-theme";
+import { deserializeSettingValue } from "@/lib/settings-values";
 import { isStagingVerificationBuild } from "@/lib/staging";
 
 export const runtime = "nodejs";
@@ -70,7 +71,7 @@ async function readPublicSettings(): Promise<Map<string, unknown>> {
     FROM epm_admin_settings
     WHERE key IN ('bookPromo', 'homepage', 'siteTheme')
   `.signal(AbortSignal.timeout(2_500));
-  return new Map(rows.map((row) => [row.key, row.value]));
+  return new Map(rows.map((row) => [row.key, deserializeSettingValue(row.value)]));
 }
 
 function buildPublicSettings(stored: Map<string, unknown>) {

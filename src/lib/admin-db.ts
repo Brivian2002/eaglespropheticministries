@@ -2,6 +2,7 @@ import "server-only";
 
 import { getSql, ensureSchemaOnce } from "@/lib/db";
 import { ensureDownloadTicketSchema } from "@/lib/download-ticket-store";
+import { deserializeSettingValue } from "@/lib/settings-values";
 
 /**
  * Internal content store for the ministry dashboard. Blogger remains the
@@ -705,7 +706,7 @@ export async function getSetting<T>(key: string): Promise<T | null> {
   const rows = await getSql()<{ value: T }[]>`
     SELECT value FROM epm_admin_settings WHERE key = ${key} LIMIT 1
   `;
-  return rows[0]?.value ?? null;
+  return rows[0] ? deserializeSettingValue(rows[0].value) as T : null;
 }
 
 export async function setSetting(key: string, value: unknown): Promise<void> {
@@ -734,9 +735,10 @@ export async function setSettingsAtomically(settings: { key: string; value: unkn
 
 export async function listSettings(): Promise<{ key: string; value: unknown; updated_at: Date }[]> {
   await ensureAdminSettingsSchema();
-  return await getSql()<{ key: string; value: unknown; updated_at: Date }[]>`
+  const rows = await getSql()<{ key: string; value: unknown; updated_at: Date }[]>`
     SELECT key, value, updated_at FROM epm_admin_settings ORDER BY key
   `;
+  return rows.map((row) => ({ ...row, value: deserializeSettingValue(row.value) }));
 }
 
 /* ── Product overrides ──────────────────────────────────────────────── */
