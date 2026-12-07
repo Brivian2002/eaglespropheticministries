@@ -37,14 +37,20 @@ function adminRowToBlogPost(row: AdminPostRow): BlogPost {
 
 async function resolvePost(slug: string): Promise<BlogPost | null> {
   try {
+    const bloggerPost = await fetchBloggerPostBySlug(slug);
+    if (bloggerPost) return bloggerPost;
+  } catch {
+    // Retain legacy published posts when the public Blogger feed is unreachable.
+  }
+  try {
     const internal = await getAdminPostBySlug(slug);
     if (internal && internal.status === "published") {
       return adminRowToBlogPost(internal);
     }
   } catch {
-    // Fall through to the Blogger archive when the content store is unreachable.
+    // Legacy Postgres is an optional fallback; Blogger remains the content source of truth.
   }
-  return fetchBloggerPostBySlug(slug);
+  return null;
 }
 
 export async function generateStaticParams() {

@@ -8,6 +8,8 @@
  * the blog is set to Public in Blogger Settings > Permissions.
  */
 
+import { extractBloggerPostMetadata, stripBloggerPostMetadata } from "@/lib/blogger-post-meta";
+
 const BLOG_FEED_URL =
   "https://eaglespropheticministries.blogspot.com/feeds/posts/default";
 
@@ -23,6 +25,8 @@ export interface BlogPost {
   thumbnail: string | null;
   labels: string[];
   author: string;
+  seoTitle?: string;
+  seoDescription?: string;
 }
 
 function extractSlug(url: string): string {
@@ -155,7 +159,9 @@ export async function fetchBloggerPosts(options?: {
   );
 
   const posts: BlogPost[] = entries.map((entry) => {
-    const content = getAtomText(entry.content) || "";
+    const rawContent = getAtomText(entry.content) || "";
+    const metadata = extractBloggerPostMetadata(rawContent);
+    const content = stripBloggerPostMetadata(rawContent);
     const links = entry.link as
       | Array<{ rel: string; href: string }>
       | undefined;
@@ -165,13 +171,12 @@ export async function fetchBloggerPosts(options?: {
     const categories = entry.category as
       | Array<{ term: string }>
       | undefined;
-    const labels = categories?.map((c) => c.term) ?? [];
+    const labels = metadata?.labels ?? categories?.map((c) => c.term) ?? [];
 
     const author = entry.author as
       | Array<{ name?: { $t?: string } }>
       | undefined;
-    const authorName =
-      author?.[0]?.name?.$t ?? "Eagles Prophetic Ministries";
+    const authorName = metadata?.author ?? author?.[0]?.name?.$t ?? "Eagles Prophetic Ministries";
 
     // Get the best quality thumbnail
     let thumbnail: string | null = null;
@@ -185,19 +190,22 @@ export async function fetchBloggerPosts(options?: {
     if (contentThumb) {
       thumbnail = contentThumb;
     }
+    if (metadata?.featuredImage) thumbnail = metadata.featuredImage;
 
     return {
       id: getAtomText(entry.id),
       title: getAtomText(entry.title),
       content,
-      summary: stripHtml(content),
+      summary: metadata?.summary || stripHtml(content),
       published: getAtomText(entry.published),
       updated: getAtomText(entry.updated),
       url: altLink,
-      slug: extractSlug(altLink),
+      slug: metadata?.slug || extractSlug(altLink),
       thumbnail,
       labels,
       author: authorName,
+      ...(metadata?.seoTitle ? { seoTitle: metadata.seoTitle } : {}),
+      ...(metadata?.seoDescription ? { seoDescription: metadata.seoDescription } : {}),
     };
   });
 
