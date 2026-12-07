@@ -74,8 +74,11 @@ export async function GET() {
     ...statsResult.value,
     products: { total: productsResult.status === "fulfilled" ? products.length : null },
   };
+  if (isSuper && !stats.purchases.available) {
+    moduleErrors.push("Download-ticket counts are temporarily unavailable; no payment total is shown here.");
+  }
   const recentActivity = [
-    ...events.slice(0, 3).map((event) => ({
+    ...[...events].sort((a, b) => b.updated_at.getTime() - a.updated_at.getTime()).slice(0, 3).map((event) => ({
       kind: "Event" as const,
       label: event.title,
       at: event.updated_at.toISOString(),
@@ -108,6 +111,7 @@ export async function GET() {
       bloggerPublished,
       bloggerError,
       moduleErrors,
+      activityUnavailable: eventsResult.status !== "fulfilled" || announcementsResult.status !== "fulfilled",
       recentTransactions: purchases,
       recentActivity,
       generatedAt: new Date().toISOString(),

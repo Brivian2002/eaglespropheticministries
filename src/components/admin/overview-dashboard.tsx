@@ -27,7 +27,7 @@ interface OverviewStats {
   gallery: { total: number; visible: number; albums: number };
   announcements: { total: number; active: number };
   products: { total: number | null };
-  purchases: { total: number; completed: number; active: number };
+  purchases: { total: number; completed: number; active: number; available: boolean };
   media: { total: number };
 }
 
@@ -40,6 +40,7 @@ interface OverviewData {
   moduleErrors: string[];
   recentTransactions: { reference: string; product_id: string; state: string; issued_at: string; consumed_at: string | null }[];
   recentActivity: { kind: string; label: string; at: string; status: string }[];
+  activityUnavailable: boolean;
 }
 
 const QUICK_LINKS = [
@@ -101,18 +102,18 @@ export function OverviewDashboard() {
   const stats = data?.stats;
   const isSuper = data?.role === "super";
   const cards = stats ? [
-    { label: "Published teachings", href: "/admin/posts", value: `${stats.posts.published + (data?.bloggerError ? 0 : (data?.bloggerPublished ?? 0))}`, note: data?.bloggerError ? `${stats.posts.published} current · archive unavailable` : `${stats.posts.published} current · ${data?.bloggerPublished ?? 0} archive`, icon: Newspaper, tone: "wine" as const },
-    { label: "Drafts & scheduled", href: "/admin/posts", value: `${stats.posts.drafts + stats.posts.scheduled}`, note: `${stats.posts.drafts} drafts · ${stats.posts.scheduled} scheduled`, icon: FileText, tone: "gold" as const },
+    { label: "Published teachings", href: "/admin/posts", value: `${data?.bloggerError ? stats.posts.published : (data?.bloggerPublished ?? 0)}`, note: data?.bloggerError ? `${stats.posts.published} legacy records · Blogger unavailable` : "Live posts from Blogger", icon: Newspaper, tone: "wine" as const },
+    { label: "Legacy drafts & scheduled", href: "/admin/posts", value: `${stats.posts.drafts + stats.posts.scheduled}`, note: `${stats.posts.drafts} drafts · ${stats.posts.scheduled} scheduled in Postgres`, icon: FileText, tone: "gold" as const },
     { label: "Videos on site", href: "/admin/videos", value: stats.videos.visible, note: `Visible of ${stats.videos.total} records`, icon: Video, tone: "blue" as const },
     { label: "Gallery photos", href: "/admin/gallery", value: stats.gallery.visible, note: `${stats.gallery.albums} albums · ${stats.gallery.total} photos total`, icon: Camera, tone: "green" as const },
     { label: "Upcoming events", href: "/admin/events", value: stats.events.upcoming, note: `From ${stats.events.published} published events`, icon: CalendarDays, tone: "gold" as const },
     { label: "Active announcements", href: "/admin/announcements", value: stats.announcements.active, note: `From ${stats.announcements.total} announcements`, icon: Megaphone, tone: "wine" as const },
     { label: "Bookstore products", href: "/admin/bookstore", value: stats.products.total ?? "—", note: stats.products.total === null ? "Catalog count unavailable" : "Products in the ministry catalog", icon: BookOpen, tone: "green" as const },
-    ...(isSuper ? [{ label: "Successful purchases", href: "/admin/orders", value: stats.purchases.completed, note: `From ${stats.purchases.total} purchase records`, icon: CreditCard, tone: "blue" as const }] : []),
+    ...(isSuper ? [{ label: "Download access redeemed", href: "/admin/orders", value: stats.purchases.available ? stats.purchases.completed : "—", note: stats.purchases.available ? "Consumed download tickets · not payment totals" : "Ticket data unavailable", icon: CreditCard, tone: "blue" as const }] : []),
   ] : [];
 
   const volumes = stats ? [
-    { label: "Posts & teachings", value: stats.posts.total, color: "bg-[#701a35]" },
+    { label: "Posts & teachings", value: data?.bloggerError ? stats.posts.total : (data?.bloggerPublished ?? 0), color: "bg-[#701a35]" },
     { label: "Videos", value: stats.videos.total, color: "bg-[#6ea8dc]" },
     { label: "Photographs", value: stats.gallery.total, color: "bg-[#52a878]" },
     { label: "Events", value: stats.events.total, color: "bg-[#EF5318]" },
@@ -184,7 +185,7 @@ export function OverviewDashboard() {
 
       <section className="rounded-xl border border-[#ece5df] bg-white p-5">
         <div className="mb-4 flex items-center justify-between gap-3"><div><h2 className="text-sm font-semibold text-[#701a35]">Recent ministry activity</h2><p className="mt-1 text-xs text-[#8b817b]">Latest events and announcement updates.</p></div><Link href="/admin/events" className="text-[11px] text-[#d94712] hover:text-[#a6330b]">Manage content</Link></div>
-        {(data?.recentActivity ?? []).length === 0 ? <p className="rounded-lg border border-dashed border-[#e8dfd8] px-4 py-7 text-center text-xs text-[#8b817b]">No recent events or announcements were returned.</p> : (
+        {(data?.recentActivity ?? []).length === 0 ? <p className="rounded-lg border border-dashed border-[#e8dfd8] px-4 py-7 text-center text-xs text-[#8b817b]">{data?.activityUnavailable ? "Recent activity could not be loaded. Use Refresh data to try again." : "There are no recent event or announcement updates."}</p> : (
           <div className="divide-y divide-[#eee8e3]">
             {data?.recentActivity.map((activity, index) => <div key={`${activity.kind}-${index}`} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#f5f0ec] text-[#746862]">{activity.kind === "Event" ? <CalendarDays className="h-4 w-4" /> : <Megaphone className="h-4 w-4" />}</span>

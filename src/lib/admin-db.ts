@@ -896,6 +896,7 @@ export interface PurchaseStats {
   total: number;
   completed: number;
   active: number;
+  available: boolean;
 }
 
 export async function getPurchaseStats(): Promise<PurchaseStats> {
@@ -913,9 +914,10 @@ export async function getPurchaseStats(): Promise<PurchaseStats> {
       total: Number(row?.total ?? 0),
       completed: Number(row?.completed ?? 0),
       active: Number(row?.active ?? 0),
+      available: true,
     };
   } catch {
-    return { total: 0, completed: 0, active: 0 };
+    return { total: 0, completed: 0, active: 0, available: false };
   }
 }
 

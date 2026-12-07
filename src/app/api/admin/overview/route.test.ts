@@ -33,7 +33,7 @@ const baseStats = {
   gallery: { total: 5, visible: 4, albums: 2 },
   announcements: { total: 1, active: 1 },
   products: { total: 0 },
-  purchases: { total: 2, completed: 1, active: 1 },
+  purchases: { total: 2, completed: 1, active: 1, available: true },
   media: { total: 6 },
 };
 
@@ -63,8 +63,25 @@ describe("GET /api/admin/overview", () => {
     expect(body.stats.posts.published).toBe(2);
     expect(body.stats.products.total).toBe(1);
     expect(body.bloggerError).toBe("Blogger feed could not be reached.");
+    expect(body.activityUnavailable).toBe(true);
     expect(body.moduleErrors).toContain("Recent events and announcements could not be fully loaded.");
     expect(JSON.stringify(body)).not.toContain("external feed unavailable");
+  });
+
+  it("uses Blogger's count as canonical published-teaching source and sorts event activity by edit time", async () => {
+    mocks.getAdminOverviewStats.mockResolvedValue({ ...baseStats, posts: { ...baseStats.posts, published: 9 } });
+    mocks.listAdminEvents.mockResolvedValue([
+      { title: "Older event", updated_at: new Date("2026-12-01T12:00:00Z"), status: "published" },
+      { title: "Recently edited event", updated_at: new Date("2026-12-05T12:00:00Z"), status: "published" },
+    ]);
+
+    const response = await GET();
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(body.bloggerPublished).toBe(7);
+    expect(body.activityUnavailable).toBe(false);
+    expect(body.recentActivity[0].label).toBe("Recently edited event");
   });
 
   it("returns a clear retryable response when the core totals cannot load", async () => {
